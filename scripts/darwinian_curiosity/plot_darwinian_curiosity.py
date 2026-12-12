@@ -233,7 +233,18 @@ def build_drift(outdir: str = "output/report_notebook_v1") -> dict:
 
 # ------------------------------------------------------------ figure two
 def build_interventions(outdir: str = "output/report_notebook_v1") -> dict:
-    FNAME = "F_darwinian_interventions"
+    return _build_interventions("F_darwinian_interventions", True, outdir)
+
+
+def build_interventions_v2(outdir: str = "output/report_notebook_v1") -> dict:
+    """Publication variant: dot-and-whisker, no connecting line segments
+    across the categorical intervention arms (the line between unrelated
+    arms implied a continuum that does not exist)."""
+    return _build_interventions("F_darwinian_interventions_v2", False, outdir)
+
+
+def _build_interventions(FNAME: str, connect: bool,
+                         outdir: str = "output/report_notebook_v1") -> dict:
     deltas = pd.read_csv(ANALYSIS / "part_b_deltas.csv")
     outcomes = list(OUTCOME_LABEL)
     fitness_metrics = sorted(deltas["fitness"].unique().tolist())
@@ -261,8 +272,11 @@ def build_interventions(outdir: str = "output/report_notebook_v1") -> dict:
                 ax.errorbar(x + off, d["value"],
                             yerr=np.vstack([d["value"] - d["ci_lo"],
                                             d["ci_hi"] - d["value"]]),
-                            color=color, marker=mk, ls="-", lw=1.1,
-                            markersize=4.6, capsize=2.4, elinewidth=0.9,
+                            color=color, marker=mk,
+                            ls=("-" if connect else "none"),
+                            lw=(1.1 if connect else 0.0),
+                            markersize=(4.6 if connect else 5.4),
+                            capsize=2.4, elinewidth=0.9,
                             label=LAND_LABEL[land], zorder=4)
             ax.axhline(0.0, ls="--", lw=0.9, color=PALETTE["gray"], zorder=1)
             _cosmetics(ax, HOUSE_STYLE,
@@ -326,3 +340,4 @@ def build_interventions(outdir: str = "output/report_notebook_v1") -> dict:
 if __name__ == "__main__":
     print(build_drift())
     print(build_interventions())
+    print(build_interventions_v2())
