@@ -58,3 +58,12 @@ Both follow-up checks ran on `jokoexplore` (520 runs total, 0 failures; `output/
    - Pure `visibility` loses **$-16.6$ pp** of new-paradigm mass mined vs. `prestige` on `mgstd5` ($0.455$ vs. $0.622$, paired $p = 0.0014$) and **$-14.6$ pp** on `noisypr5` ($0.483$ vs. $0.629$, $p = 5.4 \times 10^{-5}$).
    - Discovery latency slows **$2.7\times\text{–}4.0\times$** on `mgstd5` ($146.3$ vs. $54.4$ steps; 2/20 seeds never find the new peak) and **$5.1\times\text{–}7.4\times$** on `noisypr5` ($109.3$ vs. $16.1$ steps; all paired $p \le 0.009$).
    - **PhD grant lottery ($\alpha = 0$) fully rescues adaptability:** cuts latency by $-109.3$ steps (`mgstd5`, $p = 0.0050$) and $-87.9$ steps (`noisypr5`, $p = 0.0012$), restores 100% discovery, and recovers $+14.7$ pp / $+13.2$ pp of new-paradigm mass mined ($p = 0.0092$ / $0.00037$).
+
+
+### 4. Robustness, Policy Thresholds, `M2` Bridge & First Paper Draft (`darwinian_v3` + `paper_darwinian_v1`, 2026-12-13)
+
+- **Partial-lottery threshold (`darwinian_v3_robustness_policy.md`, 680 runs):** Mixed-funding lotteries need **$f_{\text{lot}}^* \approx 0.61$** (`mgstd5`) / **$0.62$** (`noisypr5`) to hold $\bar{c}_{800} \ge 0.40$; damped roulettes need $\alpha^* \approx 0.45$ / $0.18$.
+- **Finite-size check ($N = 50$, $g = 0.625$):** Visibility collapse **deepens** to $0.099$ / $0.118$ (vs. $0.220$ / $0.183$ at $N = 20$), ruling out small-$N$ genetic drift; lottery rescue ($0.58$ / $0.45$) and prestige up-selection ($0.73$ / $0.69$) hold.
+- **20-generation horizon ($H = 1600$):** 5-year smoothed visibility stock ($\gamma_v = 0.933$) crosses the cliff completely ($0.21$ / $0.19$, 58%–63% sub-cliff); `vis_x_prestige` equilibrates at $0.43$ / $0.35$; $\beta = 0.5$ self-limits at $0.41$–$0.45$.
+- **`Tier M2` bridge (`darwinian_v3_m2_bridge.md` & `darwinian_v3_m2_buffer.md`, 480 runs):** Goal-matched collaboration ($\lambda = 1$) buffers visibility collapse across **12/12** `credit` $\times$ `pull` cells ($+0.165$ / $+0.228$ at `pull = 1`, holding $\bar{c} \approx 0.38$–$0.41$) without arresting it, and is neutral under `prestige` fitness.
+- **First lean manuscript delivered:** `drafts/paper_darwinian_v1.{md,pdf}` (v1.1, 8 main-text figures uniting static v3.5 baseline + `CONT8` Darwinian arc + v3 robustness).

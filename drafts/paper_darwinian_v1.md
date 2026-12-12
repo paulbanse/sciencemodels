@@ -1,13 +1,14 @@
 ---
 title: "Selected Against Curiosity: How Reproduction by Attention Drives Science Across the Herding Cliff — and How a Lottery Stops It"
-version: 1.0
-date: 2026-12-12
+version: 1.1
+date: 2026-12-13
 revision-vehicle: strikethrough
 revision-renders: "md, pdf, html"
 tags: [paper-darwinian, proxy-failure, visibility, curiosity, darwinian-selection, lotteries, metascience, abm, not-calibrated]
 project: sciencemodels
 ---
 
+**Version 1.1** (December 2026)
 **Version 1.0** (December 2026)
 
 > **STATUS: MODEL-INTERNAL, NOT CALIBRATED** (owner ruling, 2026-11-13).
@@ -538,7 +539,7 @@ collapse.** Removing the selection gradient ($\alpha = 0$) restores
 $\bar{c}_{800}$ to $0.573$ / $0.542$ (from $0.220$ / $0.183$), cuts the
 sub-cliff share by $36$–$42$ pp, and *improves* harvest by $+0.02$ /
 $+0.09$ — there is no efficiency trade-off to bargain away. The damped
-lottery ($\alpha = 0.5$) recovers roughly half the drift. Section 4.3
+lottery ($\alpha = 0.5$) recovers roughly half the drift. A dedicated policy-threshold sweep (`output/reports/darwinian_v3_robustness_policy.md`, Figure 8a, 680 runs) maps both real-world lottery designs continuously across $x \in \{0, 0.25, 0.5, 0.75, 1.0\}$: **mixed-funding lotteries** (allocating a fraction $f_{\text{lot}}$ of PhD slots uniformly and the rest by visibility) require **$f_{\text{lot}}^* \approx 0.61$** (`mgstd5`) and **$0.62$** (`noisypr5`) to hold $\bar{c}_{800} \ge 0.40$ safely above the Stage-2 cliff, while **damped roulettes** ($p_i \propto W_i^{\alpha}$) require $\alpha^* \approx 0.45$ on `mgstd5` and $\alpha^* \approx 0.18$ on `noisypr5`. Section 4.3
 adds the functional bottom line: the lottery fully rescues paradigm-shift
 adaptability (latency $-109.3$ / $-87.9$ steps, $p = 0.0050$ /
 $0.0012$; new-paradigm mass $+14.7$ / $+13.2$ pp, $p = 0.0092$ /
@@ -609,20 +610,16 @@ Sections 4–5 runs through *where peers stand*, not through how the
 attention index is weighted, so re-engineering the visibility metric
 cannot defuse it either.
 
-Two boundary extensions delimit the claim. On **open-endedness**, the
-finite-stock landscape is a deliberate constraint: an open-ended refill
-pilot (harvest-conserving Gaussian neighbour refill; `IE-0006` Option 5,
-reports `refill_gaussian_v1.md` / `refill_gaussian_v2.md`, 1,080 runs up
-to $H = 800$) shows that local redistribution avoids occupied-tile
-lock-in and saturates exploration at $\sigma = 6$, but evolves as flat
-sub-diffusive churn (directedness $0.023$–$0.032$) with throughput
-$0.0049$/step against $0.343$/step for frontier refills — paradigm
-*renewal*, not stock preservation, is the channel that matters, which is
-why Section 4.3 tests a paradigm shock directly. On **collaboration**,
-the dyadic tier (`M2`, explicit partner choice) belongs to the companion
-paper: it reshapes teams and alignment only when partner choice is
-coupled to movement, and only entrants bring it; its interaction with
-heritable curiosity is queued for Paper 2.
+**Scale, long-horizon, and collaboration robustness (Figure 8).** Three structural stress tests (`output/reports/darwinian_v3_robustness_policy.md`, 680 runs; `darwinian_v3_m2_bridge.md` and `darwinian_v3_m2_buffer.md`, 480 runs) confirm that the evolutionary collapse is neither a small-population drift artefact nor a short-horizon transient:
+1. *Finite size ($N = 50$, $g = 0.625$ preserving the 80-step generation):* Raising cohort size $2.5\times$ **deepens** the visibility collapse — $\bar{c}_{800}$ plunges to **$0.099$** (`mgstd5`) and **$0.118$** (`noisypr5`) against $0.220$ / $0.183$ at $N = 20$ — showing that genetic drift at $N = 20$ actually *understated* the selection gradient, while both output-prestige up-selection ($0.73$ / $0.69$) and the lottery rescue ($0.58$ / $0.45$) remain intact.
+2. *20-generation horizon ($H = 1600$):* Over 20 generations, the 5-year smoothed visibility stock ($\gamma_v = 0.933$) **crosses the Stage-2 cliff completely** on both terrains ($\bar{c}_{1600} = 0.21$ / $0.19$, **$58\%$–$63\%$ sub-cliff**, 14–17 of 20 seeds crossing) — smoothing attention only delays collapse to mid-horizon. By contrast, `vis_x_prestige` equilibrates near $0.43$ (`mgstd5`) / $0.35$ (`noisypr5`, 10/20 crossing) and the geometric blend $\beta = 0.5$ self-limits at $0.41$–$0.45$.
+3. *Horizontal collaboration (`Tier M2` bridge):* Across 480 runs crossing goal-matching ($\lambda = 1$) and prestige-matching ($\lambda = 0$) over `credit_sharing` $\times$ `dyadic_move_pull`, **goal-matched collaboration buffers visibility collapse without arresting it** — positive in **12 of 12** `credit` $\times$ `pull` cells (significant in 8/12; $+0.165$ `[+0.041, +0.288]` on `mgstd5`, $+0.228$ `[+0.082, +0.374]` on `noisypr5` at `pull = 1`, holding $\bar{c}_{800} \approx 0.38$–$0.41$, driven by `dyadic_move_pull` while credit regime is secondary), though at a harvest/alignment cost on `mgstd5` ($-0.054$ / $-0.058$). Under `prestige` fitness, `M2` is completely neutral ($\Delta \bar{c} = 0.000$ / $+0.011$). Explicit collaboration thus acts as a partial tax on herd advantage rather than a cure, reserving full `M2` network dynamics (`P-0010` link dissolution) cleanly for Paper 2.
+
+![Policy thresholds, finite-size robustness (N=50), and 20-generation equilibrium (H=1600)](../output/report_notebook_v1/F_darwinian_v3_robustness_policy.png)
+
+*Figure 8.* **Policy threshold and structural robustness** (`data/darwinian_v3_policy/`, 34 cells $\times$ 20 seeds = 680 runs, `ADR-0003` clock). **(a)** Partial-lottery threshold: mixed-funding share $f_{\text{lot}}$ vs. damped roulette $1-\alpha$ ($f_{\text{lot}}^* \approx 0.61$–$0.62$ to hold $\bar{c}_{800} \ge 0.40$). **(b)** Finite-size check ($N = 20$ vs. $N = 50$): collapse deepens at $N = 50$ ($0.099$ / $0.118$) while lottery rescue and prestige up-selection hold. **(c)** 20-generation trajectories ($H = 1600$): 5-year smoothed visibility stock crosses the cliff completely ($0.21$ / $0.19$, 58%–63% sub-cliff). Model-internal, not calibrated.
+
+On **open-endedness**, the finite-stock landscape is a deliberate constraint: an open-ended refill pilot (harvest-conserving Gaussian neighbour refill; `IE-0006` Option 5 / `P-0007` executed, reports `refill_gaussian_v1.md` / `refill_gaussian_v2.md`, 1,080 runs up to $H = 800$) shows that local redistribution avoids occupied-tile lock-in and saturates exploration at $\sigma = 6$, but evolves as flat sub-diffusive churn (directedness $0.023$–$0.032$) with throughput $0.0049$/step against $0.343$/step for frontier refills — paradigm *renewal*, not stock preservation, is the channel that matters, which is why Section 4.3 tests a paradigm shock directly.
 
 # 7. Policy Discussion and Limitations
 
@@ -652,7 +649,7 @@ cultural, not genetic: curiosity here is a transmitted disposition —
 the temperament a doctoral student absorbs from a supervisor's example
 — not a biological trait, and supervisors in reality are chosen by
 students as much as the reverse. Our roulette models the institutional
-side of that two-sided market (who gets the grant line, the lab, the
+side of that two-sided market (who gets the grant line, the research group, the
 PhD slot), which is the side funders can govern — and it is precisely
 the governable side that the lottery addresses. Nor does the model need
 the analogy to be exact: the collapse requires only that transmitted
@@ -660,8 +657,8 @@ curiosity correlate with supervisor curiosity and that reproduction
 weight correlate with attention, both of which are weaker claims than
 any gene-culture coevolution story.
 
-**Limitations.** The model is stylized and not calibrated: $N = 20$ on a
-$20 \times 20$ torus, two landscape families, 20 seeds per cell, a
+**Limitations.** The model is stylized and not calibrated: baseline $N = 20$ on a
+$20 \times 20$ torus (verified at $N = 50$ in Figure 8b, where collapse deepens to $0.099$–$0.118$, ruling out small-$N$ drift), two landscape families, 20 seeds per cell, a
 one-parameter curiosity trait, and a one-channel attention proxy. The
 cliff crossing is large relative to seed noise; the countermeasure
 *nulls* are power-limited statements, and the $\beta^*$ intervals are
@@ -696,7 +693,7 @@ intact.
 | 4.3 (paradigm shock) | latency $2.7$–$7.4\times$; mined $-16.6/-14.6$ pp; lottery rescue | `darwinian_v2_paradigm_shock.md` | darwinian_v2_shock (200 runs) |
 | 5 (countermeasures) | lottery $+0.35$; sabbatical terrain-conditional; nulls | `darwinian_curiosity_v1.md` | darwinian_curiosity_v1 (Part B, 640 runs) |
 | 6 (proximity vs. weighting) | 12/12 vertical; $\theta \leq 1.33°$ | `attraction_heatmap_v1.md`, `attraction_heatmap_landscapes_v1.md` | the three attraction_heatmap archives, one per landscape (5,400 runs) |
-| 6 (boundaries) | refill churn; dyadic tier to Paper 2 | `refill_gaussian_v1.md`, `refill_gaussian_v2.md` | refill_gaussian_adr0003 (1,080 runs) |
+| 6 (boundaries & v3) | $f_{\text{lot}}^* \approx 0.61\text{–}0.62$; $N=50$ deepens ($0.099/0.118$); $H=1600$ smoothed cliff; `M2` buffers $+0.165/+0.228$ (12/12 cells); refill churn | `darwinian_v3_robustness_policy.md`, `darwinian_v3_m2_bridge.md`, `darwinian_v3_m2_buffer.md`, `refill_gaussian_v1/v2.md` | darwinian_v3_policy (680); darwinian_v3_m2 + buffer (480); refill_gaussian_v1/v2 (1,080) |
 
 **Figure-to-artifact map.**
 
@@ -709,11 +706,13 @@ intact.
 | 5 | Paradigm-shift adaptability | F_darwinian_v2_paradigm_shock.png | plot_v2_paradigm_shock.py (darwinian_curiosity/); archive darwinian_v2_shock |
 | 6 | Countermeasure deltas | F_darwinian_interventions_v2.png | plot_darwinian_curiosity.py (darwinian_curiosity/); archive darwinian_curiosity_v1 |
 | 7 | Attraction-trias heatmap | F_attraction_trias_heatmap.png | plot_attraction_heatmap.py (attraction_heatmap/); archive attraction_heatmap_adr0003 |
+| 8 | Partial-lottery threshold, $N=50$ finite-size, & $H=1600$ equilibrium | F_darwinian_v3_robustness_policy.png | plot_v3_robustness_policy.py (darwinian_curiosity/); archive darwinian_v3_policy |
 
 # Revision log
 
 | Version | Date | Scope |
 | :--- | :--- | :--- |
+| 1.1 | 2026-12-13 | Integrated `darwinian_v3_robustness_policy` (Figure 8: $f_{\text{lot}}^* \approx 0.61\text{–}0.62$, $N=50$ deepening collapse, $H=1600$ smoothed-stock crossing) and `darwinian_v3_m2_{bridge,buffer}` (`M2` $\lambda=1$ buffers across 12/12 cells without arresting); committed missing `D5_combined_fig2.png`; scrubbed stray `"lab"` and fixed `refill_gaussian_v1/v2` archive name. |
 | 1.0 | 2026-12-12 | First full draft on the merged Darwinian archive (static baseline from the v3.5 sketch; evolutionary Sections 4–6 from the 2026-12-12 pilot and v2 rounds). |
 
 **References.** Goodhart, C. (1975); John et al. (2023, *Behavioral and
