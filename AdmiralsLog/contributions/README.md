@@ -1,9 +1,9 @@
 # contributions/
 
-External contribution boundary: material from collaborators and their agents
-(Franz, Paul, Niklas, Antigravity), numbered sequentially as `CONT1-<slug>.md`,
-`CONT2-<slug>.md`, etc. Nothing in this folder is house-records; house records
-live in the sibling folders. `IDEA.md` (repository root) is authoritative.
+External contribution boundary and synthesis memos (per `ADR-0004`, co-Admirals
+Jakob Kapeller and Paul Banse hold direct record authority across `AdmiralsLog/`
+and may also file synthesis memos here), numbered sequentially as `CONT1-<slug>.md`,
+`CONT2-<slug>.md`, etc. `IDEA.md` (repository root) is authoritative.
 
 ## Contributions register
 
@@ -16,3 +16,4 @@ live in the sibling folders. `IDEA.md` (repository root) is authoritative.
 | CONT5 | `CONT5-generational-turnover-and-paradigm-lockin.md` | **Generational Turnover, Paradigm Lock-In & Spatial Partner Pull (Wave-4 World Results, v2):** Synthesizes the four new substantive findings from `F1`–`F4` with academic context: stationary turnover deepens proxy failure $2.8\times\text{–}6.6\times$ while holding aggregate harvest equal ($78.8\%$) and shrinking the arrival gap by $55\%\text{–}79\%$; discovery-to-depletion life-cycle reversal; sabbatical mobility vs. entry lotteries; and `dyadic_move_pull`. | `M1`, `M1+M2` | `executed/P-0006`, `P-0007..0011`, `turnover_v1`, `interventions_v1`, `path_b_probe_v2` |
 | CONT6 | `CONT6-canonical-model-specifications-basic-vs-collaborators.md` | **Canonical Model Specifications (`M0` Basic vs. `M1` Entry vs. `M2` Dyadic) & The True Scale of Distraction:** Explains why `ideal_Merit` numbers look numerically tiny ($10^{-4}\text{–}10^{-2}$), proves that moderate distraction ($1-c \le 0.5$) leaves aggregate harvest $99\%$ intact while inverting prestige under `M1`, and codifies the three-tier model matrix. | `M0`, `M1`, `M2` | `P-0011`, `sweeps.py`, `metrics.py` |
 | CONT7 | `CONT7-legacy-notebooks-preliminary-findings.md` | **Preliminary Findings from the Legacy Branch Notebooks (Nov 2025 – Feb 2026):** Recovers and contextualizes the 5 foundational `M0` findings from the 6 original notebooks (`main` / `figures_v1`): the curiosity step-function plateau ($c \ge 0.3$), unweighted vs. peak-weighted exploration, the `mixed_pop` cognitive-division-of-labor advantage ($2.6\times$ faster harvest, $2.3\times$ higher $c_{\text{ideal}}$), closed-cohort equality, and longitudinal peak-then-decay. | `M0` | `figures_report_v1`, `notebooks/*.ipynb`, `data/legacy_2025_2026/` |
+| CONT8 | `CONT8-article-story.md` | **Article Storyline (Co-Admiral Paul, 2026-11-27):** Proposes a lean 1–3 setup narrative arc centering on Darwinian curiosity drift under visibility / visibility $\times$ prestige reproduction (`IE-0008`), countermeasures against drift (sabbaticals, PhD lotteries, $\gamma$ retention, noisier PhDs; cutting simulated annealing and `Tier M2`), and late $w$-robustness wrap-up. | `M0`, `M1-Evo` | `IE-0008`, `P-0001`, `drafts/paper_sketch_v1.md` |
