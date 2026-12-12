@@ -46,8 +46,15 @@ And we round up talking about additional thing that could change a bit the resul
 - **Retention $\gamma \in \{0.5, 1.0\}$ & junior noise ($\epsilon = 0.30$ for tenure $< 20$, random spawn): nulls** on curiosity drift (random spawn shifts alignment $+0.096$ on `mgstd5` vs. $-0.049$ on `noisypr5`).
 - **High mutation ($\sigma_c = 0.15$): not a rescue** — under `vis_x_prestige` on `mgstd5`, it *worsens* drift ($\Delta \bar{c} = -0.097$, sub-cliff share $+23$ pp).
 
-### 3. Open Checks Queued Next (`darwinian_curiosity_v2`)
+### 3. Follow-Up Stress Tests Completed (`darwinian_v2_smoothed_beta` & `darwinian_v2_paradigm_shock`, 2026-12-12)
 
-1. **Clean-terrain output cost (`mgstd5`):** Because early generations mine out most of the finite 2-peak grid while $\bar{c}$ is still $\ge 0.4$, `mgstd5` harvest barely drops over $H = 800$. Testing a **fresh paradigm peak injected at $t = 400$** (after curiosity diverges) directly measures post-collapse adaptability.
-2. **Smoothed visibility stock ($V_{\text{stock}}$):** Part A used instantaneous single-step visibility; testing exponentially smoothed visibility ($V_{\text{stock}}(t) = \gamma V_{\text{stock}}(t-1) + V_i(t)$) verifies whether the collapse holds under realistic cumulative visibility.
-3. **Continuous fitness interpolation $W_i(\beta) = P_i^{1-\beta} V_i^\beta$:** Pinpoints the exact critical visibility weight $\beta^*$ where Darwinian selection flips from upward ($\bar{c} \to 0.70$) to downward ($\bar{c} \to 0.20$).
+Both follow-up checks ran on `jokoexplore` (520 runs total, 0 failures; `output/reports/darwinian_v2_smoothed_beta.{md,pdf}` and `output/reports/darwinian_v2_paradigm_shock.{md,pdf}`):
+
+1. **Smoothed visibility stock ($V_{\text{stock}}$, 5-year half-life $\gamma_v = 0.933$, 120 runs) — collapse survives:**
+   Smoothing softens the drop modestly but does **not** arrest it: even at $\gamma_v = 0.933$, final $\bar{c}_{800}$ falls to **$0.325 \pm 0.097$** on `mgstd5` (34% at $c \le 0.2$) and **$0.229 \pm 0.069$** on `noisypr5` (50% at $c \le 0.2$).
+2. **Continuous fitness tipping point $\beta^*$ ($W_i(\beta) = \tilde{P}_i^{1-\beta}\tilde{V}_i^\beta$, 200 runs) — tips well below 50/50:**
+   Selection flips from upward ($\bar{c}_{800} > 0.5$) to downward ($\bar{c}_{800} < 0.5$) at **$\beta^* = 0.392$** (95% CI `[0.277, 0.529]`) on `mgstd5` and **$\beta^* = 0.231$** (95% CI `[0.142, 0.530]`) on `noisypr5`. Even when reproduction rewards 60%–75% production and only 25%–40% visibility, Darwinian selection already erodes curiosity.
+3. **$t = 400$ Paradigm-Shift Shock (+0.50 mass fresh Gaussian peak, 200 runs) — clean-terrain output cost & full lottery rescue:**
+   - Pure `visibility` loses **$-16.6$ pp** of new-paradigm mass mined vs. `prestige` on `mgstd5` ($0.455$ vs. $0.622$, paired $p = 0.0014$) and **$-14.6$ pp** on `noisypr5` ($0.483$ vs. $0.629$, $p = 5.4 \times 10^{-5}$).
+   - Discovery latency slows **$2.7\times\text{–}4.0\times$** on `mgstd5` ($146.3$ vs. $54.4$ steps; 2/20 seeds never find the new peak) and **$5.1\times\text{–}7.4\times$** on `noisypr5` ($109.3$ vs. $16.1$ steps; all paired $p \le 0.009$).
+   - **PhD grant lottery ($\alpha = 0$) fully rescues adaptability:** cuts latency by $-109.3$ steps (`mgstd5`, $p = 0.0050$) and $-87.9$ steps (`noisypr5`, $p = 0.0012$), restores 100% discovery, and recovers $+14.7$ pp / $+13.2$ pp of new-paradigm mass mined ($p = 0.0092$ / $0.00037$).
