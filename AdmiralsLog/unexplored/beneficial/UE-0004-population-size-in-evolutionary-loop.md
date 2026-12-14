@@ -4,10 +4,10 @@ author: "Paul (ruling), Claude (record)"
 date: "2026-12-07"
 tags: [unexplored, evolution, curiosity, population-size, drift, cont8]
 project: "sciencemodels"
-status: unexplored
+status: beneficial
 ---
 
-- **Status:** unexplored
+- **Status:** beneficial (2026-12-14 — extensively verified in `evolution_v2` at $N \in \{20, 40, 50, 80\}$ and `CONT9` at $N = 20$ vs. $N = 50$ across all 11 Paper 1 & Paper 2 figures, proving $N = 50$ sharply reduces drift and clarifies evolutionary selection; now lives in `CONT9`, `ADR-0007` §A.3, and `AdmiralsLog/workplan_2026_12.md`. Constant-density larger-grid separation remains a documented sub-question.)
 - **Date:** 2026-12-07
 - **Related:** `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`, `AdmiralsLog/contributions/CONT8-article-story.md`, `output/reports/evolution_v1.md`
 

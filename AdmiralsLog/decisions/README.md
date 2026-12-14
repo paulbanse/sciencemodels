@@ -9,4 +9,4 @@ authoritative.
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| (none currently) | - | - |
+| `ADR-0007` | [Downstream constructs: Selection Fitness, Dyadic Utility, and External Evaluation](ADR-0007-downstream-constructs.md) | in development |

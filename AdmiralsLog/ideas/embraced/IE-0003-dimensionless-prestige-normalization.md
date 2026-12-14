@@ -4,10 +4,10 @@ author: "Antigravity"
 date: "2026-11-15"
 tags: [idea, prestige-scale, normalization, visibility-reward, counterforce, setup]
 project: "sciencemodels"
-status: idea
+status: embraced
 ---
 
-- **Status:** idea
+- **Status:** embraced (2026-12-14 — mean-normalization principle realized across `ADR-0006` Module 2 $\tilde{v}_a = v_a / \bar{v}(t)$ and `ADR-0007` §A.2 $\tilde{V}_a = V_a / \bar{V}(t)$ + `P-0014`; `P-0008` $\kappa$-counterforce remains a future downstream consumer)
 - **Date:** 2026-11-15
 - **Related:** `AdmiralsLog/contributions/CONT4-inert-and-invariant-degrees-of-freedom.md` (Section 2.2), `AdmiralsLog/proposals/P-0008-stock-destruction-and-normalized-counterforce.md`, `output/reports/welfare_probe_v1.md`, `output/reports/typology_v1.md`
 

@@ -4,17 +4,17 @@ author: "Jakob Kapeller (request), Agent (proposal)"
 date: "2026-12-14"
 tags: [proposal, operative, reference-flow, equal-split, timing, prestige-visibility, adr-0006]
 project: "sciencemodels"
-status: open
+status: adopted
 ---
 
-- **Status:** open (awaiting co-Admiral ruling between Option 1 and Option 2)
+- **Status:** adopted (ruled 2026-12-14: Phase-2 exact contemporaneous means for both $\bar{v}(t)$ and $\bar{V}(t)$, unifying Option 2 with `ADR-0007` §A.2)
 - **Class:** operative
 - **Date:** 2026-12-14
 - **Spark:** Post-commit audit of `ADR-0006` Module 2 (`a326a97` / `e0970b2`, 2026-12-14), which surfaced a timing rift in `perceived_recognition_flow()` caused by `avg_current_agent_knowledge` ($\bar{k}$) mutating mid-step with a 1-agent lag — forcing `tests/test_smoke.py:281-294` to exclude `prestige_visibility` reporters from the Path B off-mode bit-identity check.
-- **Outcome target:** Eliminate both (a) the 1-agent intra-step lag in `avg_current_agent_knowledge` and (b) the timing divergence between `credit_sharing="structural"` and `credit_sharing="equal_split"`, restoring exact off-mode bit-identity across *all* four canonical prestige stocks without altering objective prestige or movement trajectories.
-- **Ruling:** pending.
-- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 2 §2.3), `AdmiralsLog/proposals/P-0013-adr0007-downstream-constructs.md`, `sciencemodels/agents.py:113-140, 408-427`, `sciencemodels/model.py:466-498, 650-735`, `tests/test_smoke.py:281-294`
-- **Spawned:** -
+- **Outcome target:** Eliminate both (a) the 1-agent intra-step lag in `avg_current_agent_knowledge` and (b) the timing divergence between `credit_sharing="structural"` and `credit_sharing="equal_split"`, while also supplying an exact step-1-valid cohort mean $\bar{V}(t)$ for `ADR-0007` §A.2's mean-normalized visibility $\tilde{V}_a(t)$.
+- **Ruling:** Adopted 2026-12-14 (Jakob Kapeller): **Phase-2 synchronous exact contemporaneous means (Option 2 extended to $\bar{v}(t)$ and $\bar{V}(t)$)**. During Phase 1, each agent moves, stores post-move visibility $V_{a,\text{pos}_a}(t)$, harvests $v_a(t) = h \cdot M^I_{\text{pos}_a}$, and updates objective stocks (`prestige`, `prestige_vanishing`, keeping intra-step `prestige_vanishing` peer weighting intact). At the start of Phase 2 (after `equal_split` pooling if active, and before planner evaluation and demographic births), compute exact contemporaneous cohort means $\bar{v}(t) = \frac{1}{N}\sum_{b\in S} v_b(t)$ and $\bar{V}(t) = \frac{1}{N}\sum_{b\in S} V_{b,\text{pos}_b}(t)$ and credit all perceived / unified recognition stocks using $\tilde{v}_a(t) = v_a(t)/\bar{v}(t)$ and $\tilde{V}_a(t) = V_{a,\text{pos}_a}(t)/\bar{V}(t)$ (exact unit mean `1.0` from step 1 onward, zero shuffle bias, zero `equal_split` rift, zero $1-h$ offset).
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 2 §2.3), `AdmiralsLog/decisions/ADR-0007-downstream-constructs.md` (§A.2), `AdmiralsLog/proposals/P-0013-adr0007-downstream-constructs.md`, `sciencemodels/agents.py:113-140, 408-427`, `sciencemodels/model.py:466-498, 650-735`, `tests/test_smoke.py:281-294`
+- **Spawned:** `AdmiralsLog/decisions/ADR-0007-downstream-constructs.md` (§A.2 synchronization rule)
 
 ---
 

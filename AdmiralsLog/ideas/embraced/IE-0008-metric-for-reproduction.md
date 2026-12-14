@@ -4,10 +4,10 @@ author: "Paul"
 date: "2026-11-24"
 tags: [idea]
 project: "sciencemodels"
-status: idea
+status: embraced
 ---
 
-- **Status:** idea
+- **Status:** embraced (2026-12-14 — realized in `P-0012`, `evolution_v1`/`v2`, `drafts/paper_darwinian_v1.md`, `CONT9`, and anchored as the unified `ADR-0007` §A.2 Flow-First selection fitness operator)
 - **Date:** 2026-11-24
 - **Related:** `AdmiralsLog/contributions/CONT8-article-story.md`
 - **Spawned:** `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md` (2026-12-07)
