@@ -13,6 +13,7 @@ This directory holds manuscript drafts and integrated paper sketches synthesizin
 | File | Version | Scope | Source `CONT`s | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | [paper_sketch_v1.md](file:///Users/joko/Git/sciencemodels/drafts/paper_sketch_v1.md) | v1 (2026-11-15) | Full 6-section manuscript synthesis across Model Tiers `M0` $\to$ `M1` $\to$ `M2` (Waves 1–4 + legacy baseline) | `CONT1`–`CONT7` (`CONT6` + `CONT2` as Section 2 Theory/Architecture) | active draft |
+| [article_latex_files/](article_latex_files/README.md) | skeleton (2026-12-08) | Empty LaTeX skeleton for a *Research Policy* submission (Elsevier `elsarticle`, author-year, double-anonymised: manuscript, separate title page, highlights); dummy title, no text | none yet | skeleton |
 
 ## Archived Drafts (`drafts/archive/`)
 

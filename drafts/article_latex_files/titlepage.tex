@@ -1,0 +1,52 @@
+%% Title page: uploaded separately from the anonymised manuscript (double-
+%% anonymised review).  Holds everything that identifies the authors:
+%% names, affiliations, corresponding author, acknowledgements, funding,
+%% the declaration of competing interest, the CRediT author statement and
+%% the declaration of generative AI use.
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage{xcolor}
+\usepackage{lmodern} % vector fonts under the class's T1 encoding
+\usepackage[hidelinks]{hyperref}
+\input{metadata}
+\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
+\pdfstringdefDisableCommands{\def\placeholder#1{[#1]}}
+
+\journal{Research Policy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\papertitle}
+
+\author[a]{\placeholder{Author One}\corref{cor1}}
+\ead{author.one@example.org} % placeholder: \ead takes its argument verbatim
+\cortext[cor1]{Corresponding author.}
+\author[b]{\placeholder{Author Two}}
+
+\affiliation[a]{organization={\placeholder{Department, Organisation}},
+            city={\placeholder{City}},
+            country={\placeholder{Country}}}
+\affiliation[b]{organization={\placeholder{Department, Organisation}},
+            city={\placeholder{City}},
+            country={\placeholder{Country}}}
+
+\end{frontmatter}
+
+\section*{Acknowledgements}
+\placeholder{Acknowledgements.}
+
+\section*{Funding}
+\placeholder{Funding sources, or: This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.}
+
+\section*{Declaration of competing interest}
+\placeholder{Declaration of competing interest.}
+
+\section*{CRediT authorship contribution statement}
+\placeholder{Author One: roles. Author Two: roles.}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+\placeholder{Declaration of generative AI use, following Elsevier's policy.}
+
+\end{document}

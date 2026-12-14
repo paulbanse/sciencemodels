@@ -1,0 +1,10 @@
+# LaTeX build by-products (rebuild with `make`)
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.spl
+*.synctex.gz

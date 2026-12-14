@@ -1,0 +1,78 @@
+%% Anonymised manuscript for Research Policy (Elsevier), double-anonymised
+%% review.  No author names, affiliations, acknowledgements, funding or
+%% self-identifying references belong in this file or in sections/: they go
+%% to titlepage.tex.  See README.md for the journal checklist.
+%%
+%% Class options:
+%%   authoryear  name-year citations (natbib) with elsarticle-harv.bst
+%%   review      double line spacing for review
+%%   doubleblind elsarticle's anonymous mode (suppresses any author block)
+%%   12pt, preprint: Elsevier's submission layout (page numbers on)
+\documentclass[preprint,review,12pt,authoryear,doubleblind]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{lmodern} % vector fonts under the class's T1 encoding
+\usepackage{lineno}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\input{metadata}
+
+%% Placeholder marker for unwritten parts; renders in red so nothing slips
+%% into a submission unnoticed.
+\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
+\pdfstringdefDisableCommands{\def\placeholder#1{[#1]}}
+
+\journal{Research Policy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\papertitle}
+
+\begin{abstract}
+\placeholder{Abstract: to be written. Check the guide for authors for the word limit.}
+\end{abstract}
+
+%% Graphical abstract: encouraged at submission (uploaded as a separate
+%% file in Editorial Manager); uncomment to preview it in the PDF.
+%% \begin{graphicalabstract}
+%% \includegraphics[width=\linewidth]{graphical_abstract}
+%% \end{graphicalabstract}
+
+\begin{keyword}
+\placeholder{keyword one} \sep \placeholder{keyword two} \sep \placeholder{keyword three}
+%% JEL codes, if the guide asks for them: \JEL[2010] code \sep code
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\input{sections/01_introduction}
+\input{sections/02_model}
+\input{sections/03_results}
+\input{sections/04_discussion}
+\input{sections/05_conclusion}
+
+%% Data availability (Elsevier research-data policy, Option C): state where
+%% data and code are deposited, or why they cannot be shared.  Keep the
+%% repository link anonymised during review.
+\section*{Data availability}
+\placeholder{Data and code availability statement (repository link withheld for review).}
+
+%% Remove \nocite{*} once the text cites real references; it only keeps
+%% BibTeX from failing on an uncited bibliography.
+\nocite{*}
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+%% Appendices, if any:
+%% \appendix
+%% \section{Appendix title}
+
+\end{document}

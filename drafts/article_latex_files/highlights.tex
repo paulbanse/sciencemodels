@@ -1,0 +1,23 @@
+%% Highlights: uploaded as a separate file in Editorial Manager.
+%% Elsevier's usual rule: 3 to 5 bullet points, at most 85 characters each
+%% including spaces (check the Research Policy guide for authors).
+\documentclass[12pt]{article}
+
+\usepackage{xcolor}
+\usepackage{lmodern} % same fonts as the manuscript
+\input{metadata}
+\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{Highlights}
+\noindent\textit{\papertitle}
+
+\begin{itemize}
+  \item \placeholder{Highlight 1 (max 85 characters)}
+  \item \placeholder{Highlight 2 (max 85 characters)}
+  \item \placeholder{Highlight 3 (max 85 characters)}
+\end{itemize}
+
+\end{document}
