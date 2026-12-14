@@ -10,7 +10,7 @@ The lottery and noisier PhDs stay out of this screen.
 With ``zero_weight_pick="first"`` and no refill it reproduces Jakob's
 ``DarwinianModel`` bit for bit (``check_adr0005_equivalence.py``).
 
-**Factors (5 x 2 x 3 = 30 cells, 20 seeds each, 600 runs):**
+**Factors (5 x 2 x 5 = 50 cells, 20 seeds each, 1000 runs):**
 
 - refill:
   - ``off``;
@@ -19,10 +19,17 @@ With ``zero_weight_pick="first"`` and no refill it reproduces Jakob's
   - ``periodic_peak`` (every 100 steps, peak sigma 3, maximin placement);
   - ``potential_landscape``.
 - N: 20 (Jakob's line), 50 (the article line).
-- landscape:
+- landscape, the first three run on 2026-12-14, the last two added the same
+  day so the screen covers every landscape generator in
+  ``sciencemodels/landscapes.py`` and every family of the bulk design
+  (``sciencemodels/sweeps.BULK_SETUPS``):
   - ``mgstd5`` (two von Mises hills);
   - ``noisypr5`` (Jakob's noisy hill: U(0, 1) + 5 x one hill);
-  - ``randominit`` (i.i.d. U(0, 1), our "noise").
+  - ``randominit`` (i.i.d. U(0, 1), our "noise");
+  - ``mg6std5`` (six von Mises hills, the bulk design's ``MultG6``);
+  - ``gaussstd5`` (one von Mises hill, ``landscapes.Gaussian``).
+  Cells added to an existing design are recorded in ``design.json`` under
+  ``cells_added``; finished runs are never touched.
 
 **Held fixed:**
 
@@ -117,6 +124,9 @@ LANDSCAPES = {  # Jakob's two (run_darwinian_curiosity.LANDSCAPES) and the artic
     "mgstd5": (L.multipleGaussians, {"std": 5, "number_gaussians": 2}),
     "noisypr5": (L.noisyGaussian, {"prop_random": 5, "std": 5, "std_curiosity": 0.1}),
     "randominit": (L.randominit, {}),
+    # added 2026-12-14 (Paul: all grid types)
+    "mg6std5": (L.multipleGaussians, {"std": 5, "number_gaussians": 6}),
+    "gaussstd5": (L.Gaussian, {"std": 5}),
 }
 POTENTIAL_KEYS = ("potential_cycle", "potential_left")
 
@@ -248,11 +258,25 @@ def main() -> int:
         REPO / "sciencemodels" / "model.py", REPO / "sciencemodels" / "refill.py",
         REPO / "sciencemodels" / "agents.py", REPO / "sciencemodels" / "landscapes.py")}
     if design_path.is_file():
+        # The world must be unchanged and every recorded cell identical; new
+        # cells (and the landscapes they use) may be added.
         old = json.loads(design_path.read_text())
         new = json.loads(json.dumps(design))
-        if any(old.get(k) != v for k, v in new.items()):
+        grown = ("cells", "landscapes")
+        new_cells = {c["cell"]: c for c in new["cells"]}
+        if (any(old.get(k) != v for k, v in new.items() if k not in grown)
+                or any(new_cells.get(c["cell"]) != c for c in old["cells"])
+                or any(new["landscapes"].get(k) != v for k, v in old["landscapes"].items())):
             log("REFUSED: design.json differs from this driver's design; move it away first")
             return 1
+        added = [name for name in new_cells if name not in {c["cell"] for c in old["cells"]}]
+        if added:
+            old["cells"] += [new_cells[name] for name in added]
+            old["landscapes"] = new["landscapes"]
+            old.setdefault("cells_added", []).append(
+                {"at": now, "cells": added, "source_sha256_16": sources})
+            design_path.write_text(json.dumps(old, indent=1))
+            log(f"design: {len(added)} cells added")
     else:
         design_path.write_text(json.dumps(dict(design, written_at=now, source_sha256_16=sources),
                                           indent=1))
