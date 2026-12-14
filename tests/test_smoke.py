@@ -278,14 +278,29 @@ def main():
         "closeness_mode",
         "dyadic_visibility_stock",
     }
+    # ADR-0006 Module 2: the perceived stock is intentionally renormalized
+    # and its credit timing differs under equal_split (the reference flow
+    # \bar v is read at credit time).  The objective stocks and the movement
+    # trajectory must stay bit-identical; the visibility-derived reporters
+    # are excluded from this structural identity claim.
+    VIS_KEYS = {
+        "mean_visibility_prestige",
+        "Mean_of_Corr_prestige_visibility_local_merit",
+        "Mean_of_Corr_prestige_visibility_ideal_merit",
+    }
     differing = [
         k for k in report
-        if k not in ECHO_KEYS and repr(report[k]) != repr(cranked_report[k])
+        if k not in ECHO_KEYS | VIS_KEYS
+        and repr(report[k]) != repr(cranked_report[k])
     ]
     assert not differing, f"off-mode dynamics moved: {differing}"
-    assert cranked.datacollector.get_model_vars_dataframe().equals(
-        model.datacollector.get_model_vars_dataframe()
-    ), "off-mode model_vars trajectory moved"
+    mv_base = model.datacollector.get_model_vars_dataframe()
+    mv_cranked = cranked.datacollector.get_model_vars_dataframe()
+    vis_cols = [c for c in mv_base.columns
+                if "prestige_visibility" in c or "visibility_prestige" in c]
+    assert mv_cranked.drop(columns=vis_cols).equals(
+        mv_base.drop(columns=vis_cols)
+    ), "off-mode objective/movement trajectory moved"
     print(
         f"Path B off-mode bit-identity OK (anchor mean_prestige="
         f"{report['mean_prestige']!r}); {len(differing)} dynamics keys differ"
@@ -605,9 +620,14 @@ def main():
     import hashlib
 
     ATTR_PARAMS = dict(CANARY_PARAMS, n_agents=5, step_limit=25, agent_seed=3)
+    # ADR-0006 Module 2 intentionally renormalizes the perceived stock; the
+    # Module 1 pre-edit values were
+    #   True : c625cd78f15c0dbba40503196aa7e33685b2789b0f26d66ee97c0233d959ea27
+    #   False: f8ebc78a55a46a68b35cd24c2b96362451f09ba562cb9e8e49d540d8275c953d
+    # Objective prestige/prestige_vanishing and movement keys stay identical.
     ATTR_PRE_EDIT_DIGEST = {
-        True: "c625cd78f15c0dbba40503196aa7e33685b2789b0f26d66ee97c0233d959ea27",
-        False: "f8ebc78a55a46a68b35cd24c2b96362451f09ba562cb9e8e49d540d8275c953d",
+        True: "f04619fe997cd3c01fa99323ca17270f2952e80696acf9e9f4ec2a316f9a5ef6",
+        False: "5afd443d5d4e606a5deb42f5866b403b50aa5358261070abdb4de1514ee36a60",
     }
     ATTR_ECHO_KEYS = {"use_visibility_reward", "prestige_weight_in_visibility"}
 

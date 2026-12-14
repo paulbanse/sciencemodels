@@ -1,0 +1,224 @@
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  shapes.geometric,
+  fit,
+  backgrounds,
+  calc
+}
+
+% Color palette matching step_anatomy.tex
+\definecolor{navyDark}{HTML}{1B365D}
+\definecolor{navyBg}{HTML}{EEF3F9}
+\definecolor{tealDark}{HTML}{0E6251}
+\definecolor{tealBg}{HTML}{EBF7F4}
+\definecolor{violetDark}{HTML}{512E5F}
+\definecolor{violetBg}{HTML}{F4ECF7}
+\definecolor{amberDark}{HTML}{9A5B00}
+\definecolor{amberBg}{HTML}{FEF6E7}
+\definecolor{crimsonDark}{HTML}{922B21}
+\definecolor{crimsonBg}{HTML}{FDEDEC}
+\definecolor{slateText}{HTML}{2C3E50}
+\definecolor{mutedText}{HTML}{566573}
+\definecolor{borderGray}{HTML}{ABB2B9}
+\definecolor{softBg}{HTML}{F8F9FA}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  >=Stealth,
+  % Construct cards
+  card/.style={
+    draw=#1,
+    line width=1.0pt,
+    fill=#1!8,
+    rounded corners=5pt,
+    inner sep=7pt,
+    align=center,
+    text=slateText
+  },
+  % Tradeoff / operator node (Cobb-Douglas combinator)
+  opnode/.style={
+    circle,
+    draw=#1,
+    line width=1.15pt,
+    fill=white,
+    minimum size=1.18cm,
+    align=center,
+    font=\sffamily\bfseries\small,
+    text=#1
+  },
+  % Equation callout pill
+  eqbox/.style={
+    draw=#1!65,
+    line width=0.75pt,
+    fill=white,
+    rounded corners=3.5pt,
+    inner xsep=7pt,
+    inner ysep=4pt,
+    font=\sffamily\scriptsize,
+    text=slateText,
+    align=left
+  },
+  % Edge weight badge
+  wbadge/.style={
+    draw=#1!75,
+    fill=#1!10,
+    rounded corners=3pt,
+    inner xsep=5pt,
+    inner ysep=2.2pt,
+    font=\sffamily\scriptsize\bfseries,
+    text=#1
+  },
+  flow/.style={
+    ->,
+    line width=1.2pt,
+    color=#1
+  }
+]
+
+% =====================================================================
+% TITLE HEADER
+% =====================================================================
+\node[font=\sffamily\bfseries\large, text=navyDark] (title)
+  at (1.35, 1.95) {Canonical Decomposition of Perceived Tile Merit $M^P_{a,t}$ (\texttt{ADR-0006})};
+\node[font=\sffamily\footnotesize, text=mutedText] (subtitle)
+  at (1.35, 1.48) {Two-stage Cobb--Douglas tradeoff for focal agent $a$ evaluating candidate tile $t$ across peers $a' \neq a$};
+
+% =====================================================================
+% LEVEL 0 (TOP): PERCEIVED MERIT M^P_{a,t}
+% =====================================================================
+\node[card=navyDark, fill=navyBg, text width=8.8cm, minimum height=1.45cm] (mp) at (0, 0.12) {
+  {\normalsize\bfseries\textcolor{navyDark}{Perceived Merit of Tile $t$ for Agent $a$: \ $M^P_{a,t}$}}\\[3.5pt]
+  \scriptsize Ex-ante attractiveness governing local tile choice ($t \in \{\text{pos}_a\} \cup \mathcal{N}_4$)\\[2pt]
+  \scriptsize Canonical Cobb--Douglas form: \ $M^P_{a,t} = \big(\tilde{M}^I_{a,t}\big)^{\beta} \cdot \big(T_{a,t}\big)^{1-\beta}$
+};
+
+% =====================================================================
+% FIRST TRADEOFF COMBINATOR: BETA
+% =====================================================================
+\node[opnode=navyDark] (opbeta) at (0, -1.92) {$\otimes_{\beta}$};
+
+\node[eqbox=navyDark, anchor=west] (betanote) at (2.85, -1.56) {
+  \textbf{\textcolor{navyDark}{First tradeoff ($\beta \in [0,1]$)}}\\[1.5pt]
+  Epistemic vs.\ social orientation\\
+  \textit{In practice: often curiosity $\beta = c_a$}
+};
+\draw[densely dotted, line width=0.8pt, color=navyDark!75] (opbeta.east) -- (betanote.west |- opbeta.east);
+
+\draw[flow=navyDark] (opbeta.north) -- (mp.south);
+
+% =====================================================================
+% LEVEL 1: PERCEIVED INTRINSIC MERIT M^I   vs.   TRENDINESS T_{a,t}
+% =====================================================================
+\node[card=tealDark, fill=tealBg, text width=5.65cm, minimum height=2.15cm] (mi) at (-4.15, -4.45) {
+  {\small\bfseries\textcolor{tealDark}{Perceived Intrinsic Merit: \ $\hat{M}^I_{a,t}$}}\\[3.5pt]
+  \scriptsize Exact on occupied tile; noisy estimate elsewhere\\[3pt]
+  \scriptsize\textcolor{tealDark}{$\hat{M}^I_{a,t} = \begin{cases} M^I_t, & t = \text{pos}_a \\ M^I_t\,(1 + \epsilon_a \eta_{a,t}), & t \in \mathcal{N}_4(\text{pos}_a) \end{cases}$}\\[2pt]
+  \scriptsize\textcolor{mutedText}{Normalized $\tilde{M}^I_{a,t} = \hat{M}^I_{a,t}/\bar{k}$ ($\bar{k}$ cancels in CD)}
+};
+
+\node[card=violetDark, fill=violetBg, text width=5.75cm, minimum height=2.15cm] (trend) at (4.15, -4.45) {
+  {\small\bfseries\textcolor{violetDark}{Trendiness of Tile $t$: \ $T_{a,t}$}}\\[3.5pt]
+  \scriptsize Globalized-centroid social pull across $a' \neq a$\\[3pt]
+  \scriptsize\textcolor{violetDark}{Cobb--Douglas: \ $T_{a,t} = V_{a,t}^{\,1-\delta} \cdot \Pi_{a,t}^{\,\delta}$}\\[3pt]
+  \scriptsize\textcolor{mutedText}{$= \dfrac{\bar{d}_{\text{global}} + 1}{(d_{\text{own}} + 1)^{1-\delta}\,(d_{\text{own},P} + 1)^{\delta}}$}
+};
+
+% Smooth curved arrows from Level 1 into beta combinator
+\draw[flow=tealDark]
+  (mi.north) to[out=78, in=200]
+  node[pos=0.48, wbadge=tealDark] {elasticity $\beta$}
+  (opbeta.200);
+
+\draw[flow=violetDark]
+  (trend.north) to[out=102, in=-20]
+  node[pos=0.48, wbadge=violetDark] {elasticity $1{-}\beta$}
+  (opbeta.-20);
+
+% =====================================================================
+% SECOND TRADEOFF COMBINATOR: DELTA (UNDER TRENDINESS)
+% =====================================================================
+\node[opnode=violetDark] (opdelta) at (4.15, -6.78) {$\otimes_{\delta}$};
+
+\node[eqbox=violetDark, anchor=east] (deltanote) at (1.30, -6.46) {
+  \textbf{\textcolor{violetDark}{Second tradeoff ($\delta \in [0,1]$)}}\\[1.5pt]
+  Headcount visibility vs.\ peer prestige\\
+  \textit{Tile-aggregate CD: $V_{a,t}^{\,1-\delta} \cdot \Pi_{a,t}^{\,\delta}$}
+};
+\draw[densely dotted, line width=0.8pt, color=violetDark!75] (opdelta.west) -- (deltanote.east |- opdelta.west);
+
+\draw[flow=violetDark] (opdelta.north) -- (trend.south);
+
+% =====================================================================
+% LEVEL 2 (UNDER TRENDINESS): VISIBILITY V_{t,a'}  vs.  PRESTIGE P_{a'}
+% =====================================================================
+\node[card=amberDark, fill=amberBg, text width=4.95cm, minimum height=1.95cm] (vis) at (1.30, -9.35) {
+  {\small\bfseries\textcolor{amberDark}{Visibility (Centroid): \ $V_{a,t}$}}\\[3pt]
+  \scriptsize Closeness to unweighted peer centroid\\[3pt]
+  \scriptsize\textcolor{amberDark}{$V_{a,t} = \dfrac{\bar{d}_{\text{global}} + 1}{d_{\text{own}}(a,t) + 1}$}\\[2pt]
+  \scriptsize\textcolor{mutedText}{$d_{\text{own}} = \frac{1}{N-1}\sum_{a'\neq a} d_{\text{torus}}(t, \text{pos}_{a'})$}
+};
+
+\node[card=crimsonDark, fill=crimsonBg, text width=4.95cm, minimum height=1.95cm] (prest) at (7.05, -9.35) {
+  {\small\bfseries\textcolor{crimsonDark}{Prestige-Weighted Vis.: \ $\Pi_{a,t}$}}\\[3pt]
+  \scriptsize Closeness to prestige-weighted centroid\\[3pt]
+  \scriptsize\textcolor{crimsonDark}{$\Pi_{a,t} = \dfrac{\bar{d}_{\text{global}} + 1}{d_{\text{own},P}(a,t) + 1}$, \ $\tilde{P}_{a'} = \dfrac{P_{a'}+\varepsilon_P}{\bar{P}+\varepsilon_P}$}\\[2pt]
+  \scriptsize\textcolor{mutedText}{$P_{a'}$ construction deferred (Module~2)}
+};
+
+% Smooth curved arrows from Level 2 into delta combinator
+\draw[flow=amberDark]
+  (vis.north) to[out=78, in=215]
+  node[pos=0.45, wbadge=amberDark] {elasticity $1{-}\delta$}
+  (opdelta.215);
+
+\draw[flow=crimsonDark]
+  (prest.north) to[out=102, in=-35]
+  node[pos=0.45, wbadge=crimsonDark] {elasticity $\delta$}
+  (opdelta.-35);
+
+% =====================================================================
+% LEVEL 2 (LEFT): TRUE INTRINSIC MERIT M^I_t (GROUNDING CARD)
+% =====================================================================
+\node[card=tealDark, fill=softBg, dashed, text width=4.85cm, minimum height=1.95cm] (mtrue) at (-4.35, -9.35) {
+  {\small\bfseries\textcolor{tealDark}{True Intrinsic Merit: \ $M^I_t$}}\\[3pt]
+  \scriptsize Remaining harvestable stock: \ $M^I_t = k_t$\\[3pt]
+  \scriptsize\textcolor{mutedText}{Depletes per harvest: $M^I_t \leftarrow (1{-}h)M^I_t$ ($h{=}0.02$).}\\
+  \scriptsize\textcolor{mutedText}{Neighbors draw $\eta_{a,t} \sim U(-1,1)$ noise.}
+};
+\draw[flow=tealDark, densely dashed]
+  (mtrue.north) -- (mi.south -| mtrue.north)
+  node[midway, left=5pt, font=\sffamily\scriptsize\itshape, text=tealDark] {perception filter};
+
+% =====================================================================
+% BOTTOM SUMMARY STRIP: LIMITING REGIMES
+% =====================================================================
+\node[
+  draw=borderGray,
+  line width=0.75pt,
+  fill=softBg,
+  rounded corners=4pt,
+  text width=16.5cm,
+  inner sep=7pt,
+  align=center,
+  font=\sffamily\scriptsize,
+  text=slateText
+] (footer) at (1.35, -11.45) {
+  \textbf{\textcolor{navyDark}{Limiting Regimes:}}\quad
+  \textcolor{tealDark}{\textbf{$\beta = 1$}}: Pure intrinsic exploration (curious pioneer)
+  \quad$\mid$\quad
+  \textcolor{amberDark}{\textbf{$\beta = 0,\; \delta = 0$}}: Pure spatial crowding ($T_{a,t} = V_{a,t}$)\\[2.5pt]
+  \textcolor{crimsonDark}{\textbf{$\beta = 0,\; \delta = 1$}}: Pure prestige-weighted trendiness ($T_{a,t} = \Pi_{a,t}$)
+  \quad$\mid$\quad
+  \textcolor{navyDark}{\textbf{Typical specialization}}: $\beta = c_a$ (agent curiosity), $\delta$ fixed or swept
+};
+
+\end{tikzpicture}
+\end{document}

@@ -11,3 +11,4 @@ is authoritative.
 | ADR-0003 | Canonical time-scale anchoring (6-month step clock) | accepted |
 | ADR-0004 | Co-Command: Two Admirals (Jakob Kapeller & Paul Banse) | accepted |
 | ADR-0005 | Canonical refill modes (stock-conserving open-endedness specification) | accepted |
+| ADR-0006 | Main theoretical construct definitions: Perceived Tile Merit (Module 1) & Reward / Prestige Generation (Module 2) | accepted |

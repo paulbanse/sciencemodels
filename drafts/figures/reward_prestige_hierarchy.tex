@@ -1,0 +1,309 @@
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  shapes.geometric,
+  fit,
+  backgrounds,
+  calc
+}
+
+% Color palette matching step_anatomy.tex and perceived_merit_hierarchy.tex
+\definecolor{navyDark}{HTML}{1B365D}
+\definecolor{navyBg}{HTML}{EEF3F9}
+\definecolor{tealDark}{HTML}{0E6251}
+\definecolor{tealBg}{HTML}{EBF7F4}
+\definecolor{violetDark}{HTML}{512E5F}
+\definecolor{violetBg}{HTML}{F4ECF7}
+\definecolor{amberDark}{HTML}{9A5B00}
+\definecolor{amberBg}{HTML}{FEF6E7}
+\definecolor{crimsonDark}{HTML}{922B21}
+\definecolor{crimsonBg}{HTML}{FDEDEC}
+\definecolor{slateText}{HTML}{2C3E50}
+\definecolor{mutedText}{HTML}{566573}
+\definecolor{borderGray}{HTML}{ABB2B9}
+\definecolor{softBg}{HTML}{F8F9FA}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  >=Stealth,
+  % Construct cards
+  card/.style={
+    draw=#1,
+    line width=1.0pt,
+    fill=#1!8,
+    rounded corners=5pt,
+    inner sep=7pt,
+    align=center,
+    text=slateText
+  },
+  % 2x2 stock cell card
+  stockcard/.style={
+    draw=#1,
+    line width=0.95pt,
+    fill=white,
+    rounded corners=4.5pt,
+    inner xsep=7pt,
+    inner ysep=6pt,
+    text width=5.65cm,
+    minimum height=1.62cm,
+    align=center,
+    text=slateText
+  },
+  % Combinator node
+  opnode/.style={
+    circle,
+    draw=#1,
+    line width=1.15pt,
+    fill=white,
+    minimum size=1.18cm,
+    align=center,
+    font=\sffamily\bfseries\small,
+    text=#1
+  },
+  % Callout pill
+  eqbox/.style={
+    draw=#1!65,
+    line width=0.75pt,
+    fill=white,
+    rounded corners=3.5pt,
+    inner xsep=6.5pt,
+    inner ysep=4pt,
+    font=\sffamily\scriptsize,
+    text=slateText,
+    align=left
+  },
+  % Memory operator pill
+  membox/.style={
+    draw=#1,
+    line width=0.85pt,
+    fill=#1!10,
+    rounded corners=4pt,
+    inner xsep=8pt,
+    inner ysep=5pt,
+    font=\sffamily\scriptsize,
+    text=#1,
+    align=center
+  },
+  % Standalone tag pill (never nested inside another node!)
+  tag/.style={
+    rounded corners=2.5pt,
+    fill=#1!14,
+    draw=#1!70,
+    line width=0.55pt,
+    text=#1,
+    font=\sffamily\bfseries\tiny,
+    inner xsep=4.5pt,
+    inner ysep=1.8pt
+  },
+  % Edge weight badge
+  wbadge/.style={
+    draw=#1!75,
+    fill=#1!10,
+    rounded corners=3pt,
+    inner xsep=5pt,
+    inner ysep=2.2pt,
+    font=\sffamily\scriptsize\bfseries,
+    text=#1
+  },
+  flow/.style={
+    ->,
+    line width=1.2pt,
+    color=#1
+  }
+]
+
+% =====================================================================
+% TOP LAYER: CANONICAL 2x2 PRESTIGE STOCK MATRIX (relative positioning!)
+% =====================================================================
+% Column centers: left = -3.20 (Objective), right = +3.55 (Perceived)
+
+\node[stockcard=tealDark, fill=tealBg!55] (p_obj_cum) at (-3.20, 0) {
+  {\small\bfseries\textcolor{tealDark}{$P^{\text{obj},\text{cum}}_a$ \ (\texttt{prestige})}}\\[3pt]
+  \scriptsize Lifetime accumulated objective output\\[2pt]
+  \scriptsize\textcolor{mutedText}{$P^{\text{obj},\text{cum}}_a(t) = P^{\text{obj},\text{cum}}_a(t{-}1) + v_a(t)$}
+};
+
+\node[stockcard=violetDark, fill=violetBg!55] (p_perc_cum) at (3.55, 0) {
+  {\small\bfseries\textcolor{violetDark}{$P^{\text{perc},\text{cum}}_a$ \ (\texttt{prestige\_visibility})}}\\[3pt]
+  \scriptsize Lifetime scale-normalized peer recognition\\[2pt]
+  \scriptsize\textcolor{mutedText}{$P^{\text{perc},\text{cum}}_a(t) = P^{\text{perc},\text{cum}}_a(t{-}1) + r^{\text{perc}}_a(t)$}
+};
+
+\node[stockcard=tealDark, line width=1.2pt, fill=tealBg!80,
+      minimum height=1.95cm, below=0.38cm of p_obj_cum] (p_obj_van) {
+  {\small\bfseries\textcolor{tealDark}{$P^{\text{obj},\text{van}}_a$ \ (\texttt{prestige\_vanishing})}}\\[3pt]
+  \scriptsize Active recency-weighted output\\[2pt]
+  \scriptsize\textcolor{mutedText}{$P^{\text{obj},\text{van}}_a(t) = \gamma_{\text{van}} P^{\text{obj},\text{van}}_a(t{-}1) + v_a(t)$}\\[11pt]
+  \null
+};
+\node[tag=navyDark, anchor=south] at ($(p_obj_van.south)+(0, 0.14)$)
+  {Feeds Module~1 $\Pi_{a,t}$ ($\varepsilon_P = 0$)};
+
+\node[stockcard=violetDark, line width=1.2pt, fill=violetBg!80,
+      minimum height=1.95cm, below=0.38cm of p_perc_cum] (p_perc_van) {
+  {\small\bfseries\textcolor{violetDark}{$P^{\text{perc},\text{van}}_a$} \ {\scriptsize\texttt{(prestige\_visibility\_vanishing)}}}\\[3pt]
+  \scriptsize Active recency-weighted peer recognition\\[2pt]
+  \scriptsize\textcolor{mutedText}{$P^{\text{perc},\text{van}}_a(t) = \gamma_{\text{van}} P^{\text{perc},\text{van}}_a(t{-}1) + r^{\text{perc}}_a(t)$}\\[11pt]
+  \null
+};
+\node[tag=crimsonDark, anchor=south] at ($(p_perc_van.south)+(0, 0.14)$)
+  {New 4th canonical cell};
+
+% Column headers cleanly above Row 1
+\node[font=\sffamily\footnotesize\bfseries, text=tealDark, above=0.22cm of p_obj_cum] (col1)
+  {Objective Output Channel ($r^{\text{obj}}_a$)};
+\node[font=\sffamily\footnotesize\bfseries, text=violetDark, above=0.22cm of p_perc_cum] (col2)
+  {Perceived / Peer-Filtered Channel ($r^{\text{perc}}_a$)};
+
+% Row headers cleanly left of Column 1
+\node[font=\sffamily\scriptsize\bfseries, text=navyDark, align=right, text width=2.2cm,
+      left=0.28cm of p_obj_cum] (row1)
+  {Lifetime /\\Cumulative\\($\gamma = 1$)};
+\node[font=\sffamily\scriptsize\bfseries, text=navyDark, align=right, text width=2.2cm,
+      left=0.28cm of p_obj_van] (row2)
+  {Active /\\Vanishing\\($\gamma = 0.5^{1/10}$)\\\textnormal{\tiny(5-yr half-life)}};
+
+% Outer 2x2 Matrix container box
+\begin{scope}[on background layer]
+  \node[
+    draw=navyDark,
+    line width=1.05pt,
+    fill=navyBg!55,
+    rounded corners=6pt,
+    inner xsep=10pt,
+    inner ysep=9pt,
+    fit=(col1)(col2)(row1)(row2)(p_obj_cum)(p_perc_cum)(p_obj_van)(p_perc_van)
+  ] (matrixbox) {};
+\end{scope}
+
+% Title Header cleanly above matrixbox
+\node[font=\sffamily\footnotesize, text=mutedText, anchor=south] (subtitle)
+  at ($(matrixbox.north)+(0, 0.24)$)
+  {From physical harvest and centroid visibility to the canonical $2 \times 2$ prestige stock matrix};
+\node[font=\sffamily\bfseries\large, text=navyDark, anchor=south] (title)
+  at ($(subtitle.north)+(0, 0.06)$)
+  {Canonical Reward \& Prestige Generation (\texttt{ADR-0006}, Module 2)};
+
+% =====================================================================
+% TIER 1: MEMORY / ACCUMULATION OPERATORS (below matrixbox)
+% =====================================================================
+\node[membox=tealDark, text width=5.65cm, below=0.82cm of p_obj_van] (acc_obj) {
+  \textbf{Linear Memory Recurrence} \ ($P_a(0) = 0$)\\[1.5pt]
+  $P^{\text{obj},\gamma}_a(t) = \gamma\, P^{\text{obj},\gamma}_a(t{-}1) + r^{\text{obj}}_a(t)$
+};
+
+\node[membox=violetDark, text width=5.65cm] (acc_perc) at (p_perc_van.center |- acc_obj.center) {
+  \textbf{Linear Memory Recurrence} \ ($P_a(0) = 0$)\\[1.5pt]
+  $P^{\text{perc},\gamma}_a(t) = \gamma\, P^{\text{perc},\gamma}_a(t{-}1) + r^{\text{perc}}_a(t)$
+};
+
+% Arrows upward from memory operators into the 2x2 matrix columns
+\draw[flow=tealDark] (acc_obj.north) -- (p_obj_van.south)
+  node[midway, right=4pt, font=\sffamily\tiny\bfseries, text=tealDark] {$\gamma \in \{1, 0.933\}$};
+\draw[flow=violetDark] (acc_perc.north) -- (p_perc_van.south)
+  node[midway, right=4pt, font=\sffamily\tiny\bfseries, text=violetDark] {$\gamma \in \{1, 0.933\}$};
+
+% =====================================================================
+% TIER 2: INSTANTANEOUS RECOGNITION FLOWS (r^obj vs. r^perc)
+% =====================================================================
+\node[card=tealDark, fill=tealBg, text width=5.65cm, minimum height=2.10cm,
+      below=0.62cm of acc_obj] (r_obj) {
+  {\small\bfseries\textcolor{tealDark}{Objective Output Flow: \ $r^{\text{obj}}_a(t)$}}\\[4pt]
+  \scriptsize Unfiltered epistemic discovery credit\\[4pt]
+  \scriptsize\textcolor{tealDark}{$r^{\text{obj}}_a(t) \;=\; v_a(t) \;=\; h \cdot M^I_{\text{pos}_a}$}\\[4pt]
+  \scriptsize\textcolor{mutedText}{Simple individual accumulation (100\% honest)}
+};
+
+\node[card=violetDark, fill=violetBg, text width=5.65cm, minimum height=2.10cm] (r_perc)
+  at (acc_perc.center |- r_obj.center) {
+  {\small\bfseries\textcolor{violetDark}{Perceived Recognition Flow: \ $r^{\text{perc}}_a(t)$}}\\[3.5pt]
+  \scriptsize Peer-filtered translation of objective to perceived output\\[3pt]
+  \scriptsize\textcolor{violetDark}{$r^{\text{perc}}_a(t) = \dfrac{1}{N{-}1}\!\sum\limits_{a' \neq a} \tilde{v}_a(t)^{\beta_{a'}} \cdot V_{a,\text{pos}_a}(t)^{1-\beta_{a'}}$}\\[3pt]
+  \scriptsize\textcolor{mutedText}{Both inputs $O(1)$: removes legacy $3{,}000\times$ distortion}
+};
+
+\draw[flow=tealDark] (r_obj.north) -- (acc_obj.south);
+\draw[flow=violetDark] (r_perc.north) -- (acc_perc.south);
+
+% =====================================================================
+% TIER 3: PEER-FILTER COMBINATOR (well separated from left column!)
+% =====================================================================
+\node[opnode=violetDark, below=0.72cm of r_perc] (oppeer) {$\otimes_{\beta_{a'}}$};
+
+\node[eqbox=violetDark, left=0.55cm of oppeer, text width=3.95cm] (peernote) {
+  \textbf{\textcolor{violetDark}{Peer curiosity filter ($\beta_{a'} = c_{a'}$)}}\\[1.5pt]
+  Each peer $a' \neq a$ weights normalized\\
+  output $\tilde{v}_a$ vs.\ visibility $V_{a,\text{pos}_a}$
+};
+\draw[densely dotted, line width=0.8pt, color=violetDark!75] (oppeer.west) -- (peernote.east);
+
+\draw[flow=violetDark] (oppeer.north) -- (r_perc.south);
+
+% =====================================================================
+% TIER 4 (BOTTOM): PHYSICAL HARVEST (LEFT) & CENTROID VISIBILITY (RIGHT)
+% =====================================================================
+\node[card=amberDark, fill=amberBg, text width=5.65cm, minimum height=2.05cm,
+      below=1.25cm of oppeer] (vis_in) {
+  {\small\bfseries\textcolor{amberDark}{Centroid Visibility (Module~1): \ $V_{a,\text{pos}_a}(t)$}}\\[3.5pt]
+  \scriptsize Focal agent $a$'s unweighted spatial centrality after moving:\\[3pt]
+  \scriptsize\textcolor{amberDark}{$V_{a,\text{pos}_a}(t) \;=\; \dfrac{\bar{d}_{\text{global}} + 1}{d_{\text{own}}(a,\text{pos}_a) + 1} \;\sim\; O(1)$}\\[3pt]
+  \scriptsize\textcolor{mutedText}{Consistent globalized-centroid rule across Modules~1 \&~2}
+};
+
+\node[card=tealDark, fill=softBg, dashed, text width=5.65cm, minimum height=2.05cm] (harvest)
+  at (r_obj.center |- vis_in.center) {
+  {\small\bfseries\textcolor{tealDark}{Physical Harvest \& Credit: \ $v_a(t)$}}\\[3.5pt]
+  \scriptsize Extraction on post-move tile $\text{pos}_a$ ($h = 0.02$):\\[3pt]
+  \scriptsize\textcolor{tealDark}{$\Delta k_a(t) = h \cdot M^I_{\text{pos}_a}, \quad M^I_{\text{pos}_a} \leftarrow (1{-}h)M^I_{\text{pos}_a}$}\\[3pt]
+  \scriptsize\textcolor{mutedText}{Individual credit $v_a = \Delta k_a$; normalized $\tilde{v}_a = v_a/\bar{v}(t)$}
+};
+
+% Straight vertical flow from Harvest up to Objective Output Flow (100% clear of peernote!)
+\draw[flow=tealDark]
+  (harvest.north) -- (r_obj.south)
+  node[midway, left=5pt, wbadge=tealDark] {raw flow $v_a$};
+
+% Normalized flow branching cleanly across open gap into Peer-Filter Combinator
+\draw[flow=tealDark]
+  ($(harvest.north east)+(-0.15, 0)$) to[out=35, in=215]
+  node[pos=0.46, below=5pt, wbadge=tealDark] {norm.\ $\tilde{v}_a$, exp.\ $\beta_{a'}$}
+  (oppeer.215);
+
+% Visibility flow straight up into Peer-Filter Combinator
+\draw[flow=amberDark]
+  (vis_in.north) -- (oppeer.south)
+  node[midway, right=5pt, wbadge=amberDark] {exp.\ $1{-}\beta_{a'}$};
+
+% =====================================================================
+% BOTTOM FOOTER STRIP: BOUNDARY RULES & PARKED EXTENSIONS
+% =====================================================================
+\node[
+  draw=borderGray,
+  line width=0.75pt,
+  fill=softBg,
+  rounded corners=4pt,
+  text width=15.0cm,
+  inner sep=7pt,
+  align=center,
+  font=\sffamily\scriptsize,
+  text=slateText,
+  below=0.55cm of $(harvest.south)!0.5!(vis_in.south)$
+] (footer) {
+  \textbf{\textcolor{navyDark}{Canonical Rules:}}\quad
+  Zero birth endowment ($P_a(0) = 0$) \quad$\mid$\quad
+  Legacy \texttt{prestige\_accrual="post\_tile"} flagged as \textcolor{crimsonDark}{\textbf{error (delete)}}\\[2.5pt]
+  \textbf{\textcolor{navyDark}{Parked Extensions:}}\quad
+  \texttt{IE-0010} (team synergy + equal-split pooling) \quad$\mid$\quad
+  \texttt{IE-0011} (Matthew-effect credit split) \quad$\mid$\quad
+  \texttt{UE-0002} (Strevens priority rule)
+};
+
+\end{tikzpicture}
+\end{document}

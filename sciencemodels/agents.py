@@ -1,8 +1,13 @@
-"""Agent level: the Scientist agent.
+r"""Agent level: the Scientist agent.
 
-Extracted verbatim from the pre-restructure ``mesa_model.py`` (class
-``Scientist``). The only change is that ``local_merit`` delegates to
-``sciencemodels.metrics.local_merit`` instead of computing inline.
+Extracted from the pre-restructure ``mesa_model.py`` (class ``Scientist``);
+``local_merit`` delegates to ``sciencemodels.metrics.local_merit``. Tile
+valuation is decomposed along the canonical constructs of ``ADR-0006``
+Module 1 (``true_intrinsic_merit`` $M^I_t$, ``perceived_intrinsic_merit``
+$\hat{M}^I_{a,t}$, ``centroid_visibility`` $V_{a,t}, \Pi_{a,t}$,
+``tile_trendiness`` $T_{a,t}$, ``perceived_tile_merit`` $M^P_{a,t}$);
+``compute_all_rewards`` stays the thin compatibility wrapper of the agent
+step and the driver-side subclasses.
 """
 from __future__ import annotations
 
@@ -31,6 +36,7 @@ class Scientist(mesa.Agent):
     prestige: np.float64
     prestige_visibility: np.float64
     prestige_vanishing: np.float64
+    prestige_visibility_vanishing: np.float64
     age: np.float64
     last_tile_knowledge: np.float64
     model: MyModel
@@ -47,6 +53,7 @@ class Scientist(mesa.Agent):
         self.prestige = np.float64(0.0)
         self.prestige_visibility = np.float64(0.0)
         self.prestige_vanishing = np.float64(0.0)
+        self.prestige_visibility_vanishing = np.float64(0.0)
         self.age = AGE_AT_ENTRY
         self.last_tile_knowledge = np.float64(0.0)
         self.model = model
@@ -95,24 +102,73 @@ class Scientist(mesa.Agent):
             dx + dy
         )  # Manhattan distance on a torus
 
-    def increase_prestige(self, value):
-        self.prestige += value
-        self.prestige_visibility += np.mean(
-            [
-                value ** (a.curiosity) * self.visibility ** (1 - a.curiosity)
-                for a in self.model._scientists
-                if a != self
-            ]
+    def objective_recognition_flow(self, value) -> np.float64:
+        r"""ADR-0006 Module 2.3 objective output flow $r^{\mathrm{obj}}_a(t)$.
+
+        The unfiltered epistemic discovery credit is exactly the scientist's
+        own physical harvest flow $v_a(t) = h M^I_{\text{pos}_a}$.
+        """
+        return np.float64(value)
+
+    def perceived_recognition_flow(self, value) -> np.float64:
+        r"""ADR-0006 Module 2.3 peer-filtered recognition flow $r^{\mathrm{perc}}_a(t)$.
+
+        Normalizes the focal harvest flow by the population reference flow
+        $\bar{v}(t) = h\bar{k}$ before applying each peer's Cobb--Douglas
+        attention filter:
+        $$r^{\mathrm{perc}}_a(t) = \frac{1}{N-1}\sum_{a' \neq a}
+        \tilde{v}_a(t)^{c_{a'}} V_{a,\text{pos}_a}(t)^{1-c_{a'}},
+        \qquad \tilde{v}_a(t) = \frac{v_a(t)}{\bar{v}(t)}.$$
+        The normalization puts raw harvest ($\sim 10^{-5}$) on the same
+        $O(1)$ scale as visibility, removing the legacy distortion in which
+        the lowest-curiosity peer dominated numerically.  A non-positive
+        reference flow returns exactly ``0.0`` (the ADR's zero guard).
+        """
+        v_bar = (
+            self.model.harvest * self.model.avg_current_agent_knowledge
         )
-        # idea: we could also use individual distances instead of agent's visibility in the above specification.
-        x = self.model.vanishing_factor_for_prestige
-        if x != 1:
+        if v_bar <= 0.0:
+            return np.float64(0.0)
+        tilde_v = np.float64(value) / v_bar
+        flows = [
+            tilde_v ** (a.curiosity) * self.visibility ** (1 - a.curiosity)
+            for a in self.model._scientists
+            if a != self
+        ]
+        if not flows:
+            return np.float64(0.0)
+        return np.mean(flows)
+
+    def increase_prestige(self, value):
+        r"""Update the canonical ADR-0006 Module 2.4 $2 \times 2$ stock matrix.
+
+        Every harvest step credits two recognition flows and advances all
+        four stocks under the unified recurrence $P \leftarrow \gamma P + r$:
+        ``prestige`` ($r^{\mathrm{obj}}$, $\gamma=1$),
+        ``prestige_vanishing`` ($r^{\mathrm{obj}}$, $\gamma=\gamma_{\mathrm{van}}$),
+        ``prestige_visibility`` ($r^{\mathrm{perc}}$, $\gamma=1$), and
+        ``prestige_visibility_vanishing`` ($r^{\mathrm{perc}}$,
+        $\gamma=\gamma_{\mathrm{van}}$).  The objective cells keep the exact
+        pre-edit arithmetic order for bit-identity; only the intentionally
+        renormalized perceived cells change scale.
+        """
+        r_obj = self.objective_recognition_flow(value)
+        r_perc = self.perceived_recognition_flow(value)
+        self.prestige += r_obj
+        self.prestige_visibility += r_perc
+        gamma = self.model.vanishing_factor_for_prestige
+        if gamma != 1:
             temp = self.prestige_vanishing
-            temp = temp * x  # vanishes past values
-            temp += value  # adds the new one
+            temp = temp * gamma  # vanishes past values
+            temp += r_obj  # adds the new one
             self.prestige_vanishing = temp
+            temp = self.prestige_visibility_vanishing
+            temp = temp * gamma
+            temp += r_perc
+            self.prestige_visibility_vanishing = temp
         else:
-            self.prestige_vanishing += value
+            self.prestige_vanishing += r_obj
+            self.prestige_visibility_vanishing += r_perc
 
     def _compute_visibility(self, avg_agent_distance: np.float64) -> np.float64:
         return (self.model.agent_avg_distance + 1.0) / (avg_agent_distance + 1.0)
@@ -139,16 +195,57 @@ class Scientist(mesa.Agent):
             )
         return total / np.float64(len(partners))
 
-    def compute_all_rewards(
-        self, pos: Coordinate, novelty: np.float64
-    ) -> tuple[np.float64, np.float64]:
-        """This part is just a test, we change the network reward by just the avg distance of
-        all agents divided the average distance of the current agent"""
-        if not self.model.use_distance:
-            reward = self.curiosity * novelty / self.model.avg_current_agent_knowledge
-            visibility = np.float64(0.0)
-            return self._apply_move_pull(pos, reward), visibility
+    def true_intrinsic_merit(self, pos: Coordinate) -> np.float64:
+        r"""ADR-0006 Module 1.1 true intrinsic merit $M^I_t = k_t$.
 
+        The amount of harvestable knowledge remaining on tile ``pos``:
+        under multiplicative depletion $k_t \leftarrow (1-h)k_t$ the tile's
+        total remaining harvest equals its standing stock.
+        """
+        return self.model.compute_knowledge(pos)
+
+    def perceived_intrinsic_merit(
+        self, pos: Coordinate, is_occupied: bool
+    ) -> np.float64:
+        r"""ADR-0006 Module 1.1 perceived intrinsic merit $\hat{M}^I_{a,t}$.
+
+        Exact read $M^I_t$ on the focal agent's own occupied tile
+        (``is_occupied``); on the 4 von Neumann candidates a noisy
+        multiplicative estimate ``max(0, M^I_t * (1 + epsilon_a * noise))``
+        with ``noise ~ U(-1, 1)`` drawn once per candidate step (the single
+        epsilon dynamics site ``scripts/typology/`` canaries). The defensive
+        lower clamp is inert at the baseline ``epsilon_a = 0.1`` (the factor
+        stays in $[0.9, 1.1]$) and binds only for extensions that push
+        ``epsilon_a >= 1`` (e.g. crowding-amplified noise in
+        ``scripts/typology/``), where it keeps $\hat{M}^I_{a,t} \ge 0$
+        instead of letting a negative factor raise to a fractional power.
+        """
+        if is_occupied:
+            return self.true_intrinsic_merit(pos)
+        neighbor_rw_novelty = self.model.compute_knowledge(pos)
+        noise = self.rng.uniform(-1.0, 1.0)
+        return max(0.0, neighbor_rw_novelty * (1 + self.epsilon * noise))
+
+    def centroid_visibility(
+        self, pos: Coordinate
+    ) -> tuple[np.float64, np.float64]:
+        r"""ADR-0006 Module 1.2 globalized-centroid visibilities $(V, \Pi)$.
+
+        Returns ``(V_{a,t}, Pi_{a,t})`` with
+        $V_{a,t} = (\bar{d}_{\text{global}}+1)/(d_{\text{own}}(a,t)+1)$ and
+        $\Pi_{a,t} = (\bar{d}_{\text{global}}+1)/(d_{\text{own},P}(a,t)+1)$,
+        where $\bar{d}_{\text{global}}$ is ``model.agent_avg_distance`` from
+        the end of step $t-1$ and $d_{\text{own}}, d_{\text{own},P}$ are the
+        mean unweighted / prestige-weighted peer distances from ``pos``.
+
+        The normalized peer prestige $\tilde{P}_{a'} = (P_{a'} + \varepsilon_P)
+        / (\bar{P} + \varepsilon_P)$ of the ADR cancels identically out of the
+        weighted mean $d_{\text{own},P}$, so the raw ``prestige_vanishing``
+        stocks ($\varepsilon_P = 0$) weight the average directly -
+        bit-identical to the legacy ``np.average(dists, weights=prest)`` at
+        $\delta = 1$. The $\bar{P} = 0$ fallback $\tilde{P}_{a'} \equiv 1$
+        reuses $d_{\text{own}}$ exactly, so $\Pi_{a,t} = V_{a,t}$ there.
+        """
         others = [a for a in self.model._scientists if a is not self]
         dists = np.fromiter(
             (a.compute_distance(pos) for a in others),
@@ -168,33 +265,81 @@ class Scientist(mesa.Agent):
                 dists,
                 weights=prest,
             )
+        prestige_visibility = (self.model.agent_avg_distance + 1) / (
+            avg_agent_distance_p + 1
+        )
+        return visibility, prestige_visibility
 
+    def tile_trendiness(
+        self, pos: Coordinate
+    ) -> tuple[np.float64, np.float64, np.float64]:
+        r"""ADR-0006 Module 1.3 trendiness $(T_{a,t}, V_{a,t}, \Pi_{a,t})$.
+
+        Cobb--Douglas $T_{a,t} = V_{a,t}^{1-\delta} \cdot \Pi_{a,t}^{\delta}$
+        with $\delta$ the peer-prestige weight: ``prestige_weight_in_visibility``
+        when set, else 1.0 under ``use_visibility_reward=True`` and 0.0 under
+        ``False`` (both legacy switches stay bit-identical). At the endpoints
+        $V_{a,t}$ / $\Pi_{a,t}$ are returned directly, so $\delta \in \{0, 1\}$
+        is bit-identical to the legacy code path; interior $\delta$ takes the
+        geometric mean (the legacy linear distance blend $d_{\text{eff}}(w)$
+        is parked as alternative 1 in ``UE-0006`` and kept runnable as the
+        ``cd_linear_dist`` arm of ``scripts/perceived_merit_forms/``).
+        """
+        visibility, prestige_visibility = self.centroid_visibility(pos)
         w = self.model.prestige_weight_in_visibility
         if w is None:
-            # pre-existing code path, kept bit-identical
-            visibility_used = visibility
-            if self.model.use_visibility_reward:
-                visibility_used = (self.model.agent_avg_distance + 1) / (
-                    avg_agent_distance_p + 1
-                )
+            delta = np.float64(1.0 if self.model.use_visibility_reward else 0.0)
         else:
-            # attraction-trias knob: d_eff(w) = (1-w) * d_own + w * d_own,P
-            # and V_eff(w) = (d̄_global + 1) / (d_eff(w) + 1). At w = 0.0 this
-            # is the use_visibility_reward=False rule and at w = 1.0 the
-            # use_visibility_reward=True rule, bit-identically (the smoke
-            # canary asserts both). When total prestige_vanishing == 0,
-            # avg_agent_distance_p has already fallen back to d_own, so
-            # d_eff(w) = d_own for every w.
-            d_eff = (np.float64(1.0) - w) * avg_agent_distance + (
-                w * avg_agent_distance_p
-            )
-            visibility_used = (self.model.agent_avg_distance + 1) / (d_eff + 1)
+            delta = np.float64(w)
+        if delta == 0.0:
+            trendiness = visibility
+        elif delta == 1.0:
+            trendiness = prestige_visibility
+        else:
+            trendiness = visibility ** (1.0 - delta) * prestige_visibility ** delta
+        return trendiness, visibility, prestige_visibility
 
-        # differentiate between visibility of a field vs. visibility of an agent?
-        # (would not this formulation stay constant across neihbouring cells?; answer: no, it won't)
-        reward = (novelty / self.model.avg_current_agent_knowledge) ** (
+    def perceived_tile_merit(
+        self, pos: Coordinate, perceived_mi: np.float64
+    ) -> tuple[np.float64, np.float64]:
+        r"""ADR-0006 Module 1.4 perceived tile merit $(M^P_{a,t}, V_{a,t})$.
+
+        $M^P_{a,t} = (\tilde{M}^I_{a,t})^{\beta} \cdot T_{a,t}^{1-\beta}$
+        with $\beta$ = ``curiosity`` and the dimensionless perceived merit
+        $\tilde{M}^I_{a,t} = \hat{M}^I_{a,t} / \bar{k}$ (the population
+        reference ``model.avg_current_agent_knowledge`` cancels identically
+        out of every 5-tile comparison). ``perceived_mi`` is
+        $\hat{M}^I_{a,t}$ as produced by ``perceived_intrinsic_merit``.
+        Returns the unweighted visibility $V_{a,t}$ alongside; the step rule
+        stores it on the agent.
+        """
+        trendiness, visibility, _ = self.tile_trendiness(pos)
+        merit = (perceived_mi / self.model.avg_current_agent_knowledge) ** (
             self.curiosity
-        ) * visibility_used ** (1 - self.curiosity)
+        ) * trendiness ** (1 - self.curiosity)
+        return merit, visibility
+
+    def compute_all_rewards(
+        self, pos: Coordinate, novelty: np.float64
+    ) -> tuple[np.float64, np.float64]:
+        r"""Thin compatibility wrapper over the ADR-0006 Module 1 constructs.
+
+        Returns ``(M^P_{a,t} after the dyadic move pull, V_{a,t})`` for the
+        candidate tile ``pos``, where ``novelty`` is the perceived intrinsic
+        merit $\hat{M}^I_{a,t}$. The signature and return order are the
+        legacy agent-step / driver-subclass interface and stay unchanged.
+        """
+        if not self.model.use_distance:
+            # Legacy no-distance fallback (pre-ADR parametrization: curiosity
+            # is a linear multiplier and V := 0), deliberately kept out of the
+            # canonical M^P of ADR-0006 Module 1. For any c > 0 the factor
+            # c / k_bar cancels across the 5 candidates; at c = 0 every
+            # candidate scores 0 and the agent freezes in place.
+            reward = self.curiosity * novelty / self.model.avg_current_agent_knowledge
+            visibility = np.float64(0.0)
+            return self._apply_move_pull(pos, reward), visibility
+
+        reward, visibility = self.perceived_tile_merit(pos, novelty)
 
         # currently we use only the above. however, we could employ three options:
         # (1) the above, where I am dragged towards others,
@@ -234,7 +379,7 @@ class Scientist(mesa.Agent):
             self.pos, moore=False, include_center=False
         )
         # optionpos = self.model.rng.choice(neighbors_nodes)
-        current_rw_novelty = self.model.compute_knowledge(self.pos)
+        current_rw_novelty = self.perceived_intrinsic_merit(self.pos, True)
         total_current_reward, currentVis = self.compute_all_rewards(
             self.pos, current_rw_novelty
         )
@@ -243,10 +388,10 @@ class Scientist(mesa.Agent):
         best_vis = currentVis
 
         for neighbor in neighbors_nodes:
-            neighbor_rw_novelty = self.model.compute_knowledge(neighbor)
-            noise = self.rng.uniform(-1.0, 1.0)
+            # one perception-noise draw per candidate, in the legacy rng order
+            neighbor_rw_novelty = self.perceived_intrinsic_merit(neighbor, False)
             total_reward, visibility = self.compute_all_rewards(
-                neighbor, neighbor_rw_novelty * (1 + self.epsilon * noise)
+                neighbor, neighbor_rw_novelty
             )
 
             if total_reward > best_reward:
@@ -272,15 +417,11 @@ class Scientist(mesa.Agent):
             # splits it among linked co-located agents in end_loop_update.
             # (Accrual is therefore deferred to end-of-step under this rule
             # only - a mechanics change inherent to pooling, disclosed.)
-            if self.model.prestige_accrual == "harvested":
-                self._pending_prestige = np.float64(
-                    knowledge_before * self.model.harvest
-                )
-            else:  # "post_tile": legacy rule, accrues the post-harvest tile value
-                self._pending_prestige = np.float64(self.last_tile_knowledge)
+            self._pending_prestige = np.float64(
+                knowledge_before * self.model.harvest
+            )
             self._pending_tile = self.pos
-        elif self.model.prestige_accrual == "harvested":
-            # accrue the harvested flow (knowledge just before farming * harvest rate)
+        else:
+            # ADR-0006 Module 2.1 canonical harvested flow
+            # (knowledge just before farming * harvest rate).
             self.increase_prestige(knowledge_before * self.model.harvest)
-        else:  # "post_tile": legacy rule, accrues the post-harvest tile value
-            self.increase_prestige(self.last_tile_knowledge)

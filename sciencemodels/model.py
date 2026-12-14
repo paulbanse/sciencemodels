@@ -231,12 +231,15 @@ class MyModel(mesa.Model):
         self.tau_max = int(tau_max)
         self.use_visibility_reward = use_visibility_reward
         if prestige_weight_in_visibility is not None:
-            # Attraction-trias knob (task/attraction-trias-heatmap): w
-            # interpolates the visibility denominator between unweighted
-            # peer distance (w = 0, the use_visibility_reward=False rule) and
-            # prestige_vanishing-weighted peer distance (w = 1, the
-            # use_visibility_reward=True rule). None keeps the pre-existing
-            # code path bit-identically.
+            # ADR-0006 Module 1 knob (attraction-trias origin): w is delta,
+            # the peer-prestige weight inside the Cobb-Douglas trendiness
+            # T = V^(1-delta) * Pi^delta. w = 0.0 is the
+            # use_visibility_reward=False rule and w = 1.0 the
+            # use_visibility_reward=True rule, bit-identically (the smoke
+            # canary asserts both). None keeps the pre-existing code path
+            # bit-identically. Interior w selects the canonical geometric
+            # mean of V and Pi (the legacy linear distance blend is parked
+            # in UE-0006).
             if not (0.0 <= float(prestige_weight_in_visibility) <= 1.0):
                 raise ValueError(
                     "prestige_weight_in_visibility must be None or in [0, 1],"
@@ -254,18 +257,28 @@ class MyModel(mesa.Model):
                 + repr(knowledge_normalization)
             )
         self.knowledge_normalization = knowledge_normalization
-        if prestige_accrual not in ("harvested", "post_tile"):
+        if prestige_accrual == "post_tile":
             raise ValueError(
-                "prestige_accrual must be 'harvested' or 'post_tile', got "
-                + repr(prestige_accrual)
+                "prestige_accrual='post_tile' is not supported: it was "
+                "removed as a historical implementation error by ADR-0006 "
+                "Module 2.1 (it credited the remaining post-harvest tile "
+                "value instead of the harvested flow). Use 'harvested'."
+            )
+        if prestige_accrual != "harvested":
+            raise ValueError(
+                "prestige_accrual must be 'harvested' (ADR-0006 Module 2.1), "
+                "got " + repr(prestige_accrual)
             )
         self.prestige_accrual = prestige_accrual
         if entry_prestige_stock not in (
-            "prestige", "prestige_vanishing", "prestige_visibility"
+            "prestige", "prestige_vanishing", "prestige_visibility",
+            "prestige_visibility_vanishing",
         ):
             raise ValueError(
-                "entry_prestige_stock must be 'prestige', 'prestige_vanishing'"
-                " or 'prestige_visibility', got " + repr(entry_prestige_stock)
+                "entry_prestige_stock must be 'prestige', "
+                "'prestige_vanishing', 'prestige_visibility' or "
+                "'prestige_visibility_vanishing', got "
+                + repr(entry_prestige_stock)
             )
         self.entry_prestige_stock = entry_prestige_stock
         if dyadic_mode not in ("off", "logit", "threshold"):
@@ -293,11 +306,13 @@ class MyModel(mesa.Model):
                 + repr(closeness_mode)
             )
         if dyadic_visibility_stock not in (
-            "prestige_visibility", "prestige", "prestige_vanishing", "entry"
+            "prestige_visibility", "prestige_visibility_vanishing",
+            "prestige", "prestige_vanishing", "entry",
         ):
             raise ValueError(
-                "dyadic_visibility_stock must be 'prestige_visibility',"
-                " 'prestige', 'prestige_vanishing' or 'entry', got "
+                "dyadic_visibility_stock must be 'prestige_visibility', "
+                "'prestige_visibility_vanishing', 'prestige', "
+                "'prestige_vanishing' or 'entry', got "
                 + repr(dyadic_visibility_stock)
             )
         self.dyadic_mode = dyadic_mode

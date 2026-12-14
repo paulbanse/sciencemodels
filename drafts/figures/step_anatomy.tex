@@ -1,0 +1,412 @@
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  shapes.geometric,
+  fit,
+  backgrounds,
+  calc
+}
+
+% Color palette (clean muted academic palette)
+\definecolor{navyDark}{HTML}{1B365D}
+\definecolor{navyBg}{HTML}{EEF3F9}
+\definecolor{tealDark}{HTML}{0E6251}
+\definecolor{tealBg}{HTML}{EBF7F4}
+\definecolor{amberDark}{HTML}{9A5B00}
+\definecolor{amberBg}{HTML}{FEF6E7}
+\definecolor{crimsonDark}{HTML}{922B21}
+\definecolor{crimsonBg}{HTML}{FDEDEC}
+\definecolor{violetDark}{HTML}{512E5F}
+\definecolor{violetBg}{HTML}{F4ECF7}
+\definecolor{slateText}{HTML}{2C3E50}
+\definecolor{mutedText}{HTML}{566573}
+\definecolor{borderGray}{HTML}{ABB2B9}
+\definecolor{railBg}{HTML}{F8F9FA}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  >=Stealth,
+  % Full-width phase boxes (badge sits beside title line; body starts cleanly below)
+  corebox/.style={
+    draw=navyDark,
+    line width=0.9pt,
+    fill=navyBg,
+    rounded corners=4pt,
+    inner xsep=8pt,
+    inner ysep=6pt,
+    align=left,
+    text=slateText
+  },
+  evalbox/.style={
+    draw=violetDark,
+    line width=0.9pt,
+    fill=violetBg,
+    rounded corners=4pt,
+    inner xsep=8pt,
+    inner ysep=6pt,
+    align=left,
+    text=slateText
+  },
+  optbox/.style={
+    draw=amberDark,
+    line width=0.85pt,
+    dashed,
+    fill=amberBg,
+    rounded corners=4pt,
+    inner xsep=8pt,
+    inner ysep=6pt,
+    align=left,
+    text=slateText
+  },
+  % Phase 1 inner sub-step card
+  substep/.style={
+    draw=tealDark!70,
+    line width=0.65pt,
+    fill=white,
+    rounded corners=3pt,
+    inner sep=5pt,
+    text width=3.35cm,
+    minimum height=1.45cm,
+    align=left,
+    font=\sffamily\scriptsize,
+    text=slateText
+  },
+  % Inline badge for phase number (never overlaps wrapped text!)
+  ibadge/.style={
+    circle,
+    fill=#1,
+    text=white,
+    font=\sffamily\bfseries\scriptsize,
+    inner sep=1.2pt,
+    minimum size=14pt,
+    baseline=-3pt
+  },
+  % Floating badge for Phase 1 header
+  badge/.style={
+    circle,
+    fill=#1,
+    text=white,
+    font=\sffamily\bfseries\scriptsize,
+    inner sep=1.2pt,
+    minimum size=14pt,
+    align=center
+  },
+  % Tag pill
+  pill/.style={
+    rounded corners=2.5pt,
+    fill=#1!13,
+    draw=#1!60,
+    line width=0.5pt,
+    text=#1,
+    font=\sffamily\bfseries\tiny,
+    inner xsep=4.5pt,
+    inner ysep=1.8pt
+  },
+  % State rail card
+  statecard/.style={
+    draw=borderGray,
+    line width=0.65pt,
+    fill=white,
+    rounded corners=3pt,
+    inner sep=5pt,
+    text width=4.2cm,
+    align=left,
+    font=\sffamily\scriptsize,
+    text=slateText
+  },
+  mainarrow/.style={
+    ->,
+    line width=1.1pt,
+    color=navyDark
+  },
+  subarrow/.style={
+    ->,
+    line width=0.85pt,
+    color=tealDark
+  },
+  statearrow/.style={
+    ->,
+    line width=0.75pt,
+    color=mutedText,
+    densely dotted
+  }
+]
+
+% Helper macro for inline phase badge inside text
+\newcommand{\pbadge}[2]{\tikz[baseline=(c.base)]\node[circle,fill=#1,text=white,font=\sffamily\bfseries\scriptsize,inner sep=1pt,minimum size=13.5pt](c){#2};}
+
+% =====================================================================
+% PHASE 0: PRE-STEP HOOKS (exact same width & x-center as Phase 1)
+% =====================================================================
+\node[optbox, text width=11.75cm] (p0) at (0, 0) {
+  \pbadge{amberDark}{0}\hspace{5pt}\textbf{\small Pre-step hooks}\\[3pt]
+  \scriptsize Update junior perception noise $\epsilon_a$ (if \texttt{epsilon\_junior}); execute sabbatical relocation on tiles with $k < 0.025$ (if $p_{\text{reloc}} > 0$).
+};
+\node[pill=amberDark, anchor=north east] at ($(p0.north east)+(-0.18,-0.16)$) {Subclasses only};
+
+% =====================================================================
+% TITLE & LEGEND HEADER (anchored cleanly above p0)
+% =====================================================================
+\node[anchor=south west, font=\sffamily\footnotesize, text=mutedText] (subtitle)
+  at ($(p0.north west)+(0, 0.25)$)
+  {Exact execution order, state reads/writes, and ordering invariants across Phases 0--8};
+\node[anchor=south west, font=\sffamily\bfseries\large, text=navyDark] (title)
+  at ($(subtitle.north west)+(0, 0.05)$)
+  {Anatomy of One Simulation Step (\texttt{MyModel.step()})};
+
+% Legend pills aligned over state rail
+\node[draw=navyDark, fill=navyBg, rounded corners=2pt, line width=0.7pt,
+      font=\sffamily\tiny\bfseries, text=navyDark, inner sep=3.2pt, anchor=west] (leg1)
+  at ($(p0.north east)+(0.95, 0.72)$) {Core \texttt{MyModel}};
+\node[draw=amberDark, fill=amberBg, dashed, rounded corners=2pt, line width=0.7pt,
+      font=\sffamily\tiny\bfseries, text=amberDark, inner sep=3.2pt, right=5pt of leg1] (leg2)
+  {Optional / Tier Hook};
+\node[draw=violetDark, fill=violetBg, rounded corners=2pt, line width=0.7pt,
+      font=\sffamily\tiny\bfseries, text=violetDark, inner sep=3.2pt, below=3.5pt of leg1.south west, anchor=north west] (leg3)
+  {Evaluation \& Macro};
+\node[draw=crimsonDark, fill=crimsonBg, rounded corners=2pt, line width=0.7pt,
+      font=\sffamily\tiny\bfseries, text=crimsonDark, inner sep=3.2pt, right=5pt of leg3] (leg4)
+  {Ordering Guard};
+
+% =====================================================================
+% PHASE 1: ASYNCHRONOUS AGENT LOOP (EXPANDED CONTAINER)
+% =====================================================================
+% Anchor top of Phase 1 below p0
+\coordinate (p1top) at ($(p0.south)+(0, -0.55)$);
+
+\node[anchor=north west, font=\sffamily\small\bfseries, text=tealDark] (p1title)
+  at ($(p1top)+(-5.85, -0.15)$)
+  {\pbadge{tealDark}{1}\hspace{5pt}Asynchronous Agent Loop \textnormal{\scriptsize(\texttt{shuffle\_do("step")})}};
+
+\node[pill=tealDark, anchor=east] (p1pill)
+  at ($(p1top)+(5.85, -0.40)$) {Shuffled order: live intra-step depletion};
+
+% Inner sub-steps (2 rows x 3 columns, symmetric around x=0)
+\node[substep, below=0.22cm of p1title.south west, anchor=north west] (s1a) {
+  \textcolor{tealDark}{\textbf{(a) Perceive}}\\[1.5pt]
+  Exact $k_{\text{pos}_a}$; noisy\\
+  $\hat{k}_a(p)=k_p(1+\epsilon_a\eta)$\\
+  on 4 von Neumann neighbors.
+};
+\node[substep, right=0.52cm of s1a] (s1b) {
+  \textcolor{tealDark}{\textbf{(b) Evaluate Reward}}\\[1.5pt]
+  Compute $R_a(p)$ via $\hat{k}$,\\
+  $\bar{d}_{\text{global}}$ ($t{-}1$), peers' pos \&\\
+  $P_{\text{van}}$, and \texttt{links} ($t{-}1$).
+};
+\node[substep, right=0.52cm of s1b] (s1c) {
+  \textcolor{tealDark}{\textbf{(c) Move \& Store Vis.}}\\[1.5pt]
+  Move iff $\Delta R > 0$; store\\
+  \textbf{unweighted} $V^{\text{unw}}_a$\\
+  ($d_{\text{own}}$) on agent.
+};
+
+\node[substep, below=0.52cm of s1a] (s1d) {
+  \textcolor{tealDark}{\textbf{(d) Farm Tile}}\\[1.5pt]
+  Record $k_{\text{before}}$; deplete\\
+  $k \leftarrow (1{-}h)k$ ($h{=}0.02$);\\
+  update \texttt{harvest\_profile}.
+};
+\node[substep, right=0.52cm of s1d] (s1e) {
+  \textcolor{tealDark}{\textbf{(e) Age \& Reference}}\\[1.5pt]
+  Increment $\text{age} \mathrel{+}= 0.5$;\\
+  update \texttt{last\_tile\_knowledge}\\
+  $= k_{\text{after}}$ (feeds $\bar{k}$).
+};
+\node[substep, right=0.52cm of s1e] (s1f) {
+  \textcolor{tealDark}{\textbf{(f) Accrue Credit $v_a(t)$}}\\[1.5pt]
+  $v_a = h k_{\text{before}}$ $\to$ update\\
+  $P_{\text{out}}, P_{\text{van}}, P_{\text{vis-mix}}$\\
+  (or buffer for \texttt{equal\_split}).
+};
+
+% Outer Phase 1 fit box
+\begin{scope}[on background layer]
+  \node[
+    draw=tealDark,
+    line width=1.0pt,
+    fill=tealBg,
+    rounded corners=5pt,
+    inner xsep=8pt,
+    inner ysep=7pt,
+    fit=(p1title)(p1pill)(s1a)(s1c)(s1d)(s1f)
+  ] (p1) {};
+\end{scope}
+
+% Internal arrows inside Phase 1
+\draw[subarrow] (s1a.east) -- (s1b.west);
+\draw[subarrow] (s1b.east) -- (s1c.west);
+\draw[subarrow] (s1c.south) -- ++(0,-0.26) -| (s1d.north);
+\draw[subarrow] (s1d.east) -- (s1e.west);
+\draw[subarrow] (s1e.east) -- (s1f.west);
+
+% =====================================================================
+% PHASES 2 & 3: SIDE-BY-SIDE OPTIONAL HOOKS
+% =====================================================================
+\node[optbox, text width=5.35cm, minimum height=1.82cm,
+      below=0.58cm of p1.south west, anchor=north west] (p2) {
+  \pbadge{amberDark}{2}\hspace{5pt}\textbf{\small Equal-split pooling}\\[4pt]
+  \scriptsize Pool buffered \texttt{\_pending\_prestige} among co-located linked peers; call \texttt{increase\_prestige(pool)}.
+};
+\node[pill=amberDark, anchor=north east] at ($(p2.north east)+(-0.15,-0.15)$) {Tier M2};
+
+\node[optbox, text width=5.35cm, minimum height=1.82cm,
+      below=0.58cm of p1.south east, anchor=north east] (p3) {
+  \pbadge{amberDark}{3}\hspace{5pt}\textbf{\small Smoothed visibility}\\[4pt]
+  \scriptsize $V_{\text{stock},a}(t) = \gamma_v V_{\text{stock},a}(t{-}1) + \max(V^{\text{unw}}_a, 0)$ \textit{before} reproduction runs.
+};
+\node[pill=amberDark, anchor=north east] at ($(p3.north east)+(-0.15,-0.15)$) {Darwinian v2};
+
+% =====================================================================
+% PHASE 4: EXTERNAL PLANNER EVALUATION
+% =====================================================================
+\node[evalbox, text width=11.75cm,
+      below=0.60cm of $(p2.south)!0.5!(p3.south)$, anchor=north] (p4) {
+  \pbadge{violetDark}{4}\hspace{5pt}\textbf{\small External planner evaluation} \textnormal{\scriptsize(\texttt{updateIdealMerit})}\\[4pt]
+  \scriptsize Score all active agents vs.\ step-start \texttt{previous\_knowledge} (1-step greedy planner shortfall $\le 0$);\\
+  \scriptsize assign \texttt{ideal\_Merit} ($M^*$), accumulate \texttt{ideal\_merit\_cum}, then overwrite \texttt{previous\_knowledge}.
+};
+\node[pill=violetDark, anchor=north east] at ($(p4.north east)+(-0.18,-0.16)$) {External Goal $G$};
+
+% =====================================================================
+% CRITICAL GUARD BAR BETWEEN PHASE 4 AND PHASE 5
+% =====================================================================
+\node[
+  draw=crimsonDark,
+  line width=0.9pt,
+  fill=crimsonBg,
+  rounded corners=3.5pt,
+  text width=11.75cm,
+  align=center,
+  font=\sffamily\scriptsize\bfseries,
+  text=crimsonDark,
+  inner xsep=8pt,
+  inner ysep=5pt,
+  below=0.38cm of p4
+] (guard) {
+  Evaluation--Birth Boundary (\texttt{BUG-0006}): Phase 4 runs strictly before births so step-$t$ newborns stay $M^* = \texttt{NaN}$ until step $t{+}1$
+};
+
+% =====================================================================
+% PHASE 5: DEMOGRAPHIC REPRODUCTION & TURNOVER
+% =====================================================================
+\node[corebox, text width=11.75cm, below=0.38cm of guard] (p5) {
+  \pbadge{navyDark}{5}\hspace{5pt}\textbf{\small Demographic reproduction \& turnover} \textnormal{\scriptsize(\texttt{\_\_generate\_new\_agents})}\\[4pt]
+  \scriptsize Draw $\lfloor tg\rfloor - \lfloor(t{-}1)g\rfloor$ supervisors via roulette $p_a \propto W_a^\alpha$ (or lottery $f_{\text{lot}}$); spawn newborns on\\
+  \scriptsize supervisor tile ($P{=}0$, $M^*{=}\texttt{NaN}$, $M_{\text{local}}{=}0$); retire oldest (\texttt{fixed\_span}) or expired (\texttt{age\_hazard}).
+};
+\node[pill=navyDark, anchor=north east] at ($(p5.north east)+(-0.18,-0.16)$) {M1 / Darwinian};
+
+% =====================================================================
+% PHASES 6 & 7: DYADIC PARTNER CHOICE -> REFILL / NEW QUESTIONS
+% =====================================================================
+\node[optbox, text width=5.35cm, minimum height=1.82cm,
+      below=0.58cm of p5.south west, anchor=north west] (p6) {
+  \pbadge{amberDark}{6}\hspace{5pt}\textbf{\small Dyadic partner choice}\\[4pt]
+  \scriptsize Compute $U_{ij}$ from status stock, closeness $C_{ij}$ \& \texttt{current\_local\_merit} (\textit{1-step lag}); update \texttt{model.links}.
+};
+\node[pill=amberDark, anchor=north east] at ($(p6.north east)+(-0.15,-0.15)$) {Tier M2};
+
+\node[optbox, text width=5.35cm, minimum height=1.82cm,
+      below=0.58cm of p5.south east, anchor=north east] (p7) {
+  \pbadge{amberDark}{7}\hspace{5pt}\textbf{\small Refill / new questions}\\[4pt]
+  \scriptsize Replenish depleted occupied tiles (legacy \texttt{new\_questions}) or run subclass Gaussian refill (\texttt{ADR-0005}).
+};
+\node[pill=amberDark, anchor=north east] at ($(p7.north east)+(-0.15,-0.15)$) {If active};
+
+% =====================================================================
+% PHASE 8: MACRO STATS, LOCAL MERIT & TEAMS
+% =====================================================================
+\node[evalbox, text width=11.75cm,
+      below=0.60cm of $(p6.south)!0.5!(p7.south)$, anchor=north] (p8) {
+  \pbadge{violetDark}{8}\hspace{5pt}\textbf{\small Macro stats, local merit \& teams} \textnormal{\scriptsize(\texttt{end\_loop\_update})}\\[4pt]
+  \scriptsize Recompute \texttt{explored\_percentage}, $\bar{d}_{\text{global}}$ (\texttt{agent\_avg\_distance}), harvested share; refresh\\
+  \scriptsize \texttt{current\_local\_merit} ($M_{\text{local}}$) for all agents; compute co-location \texttt{teams}; collect \texttt{datacollector} rows.
+};
+\node[pill=violetDark, anchor=north east] at ($(p8.north east)+(-0.18,-0.16)$) {Reporting};
+
+% =====================================================================
+% MAIN VERTICAL PIPELINE ARROWS (zero box overlaps!)
+% =====================================================================
+\draw[mainarrow] (p0.south) -- (p1.north -| p0.south);
+\draw[mainarrow] (p1.south) -- ++(0,-0.29) -| (p2.north);
+\draw[mainarrow] (p2.east) -- (p3.west);
+\draw[mainarrow] (p3.south) -- ++(0,-0.30) -| (p4.north);
+\draw[mainarrow] (p4.south) -- (guard.north);
+\draw[mainarrow] (guard.south) -- (p5.north);
+\draw[mainarrow] (p5.south) -- ++(0,-0.29) -| (p6.north);
+\draw[mainarrow] (p6.east) -- (p7.west);
+\draw[mainarrow] (p7.south) -- ++(0,-0.30) -| (p8.north);
+
+% =====================================================================
+% RIGHT-HAND SHARED STATE & LAGGED SNAPSHOTS RAIL (starts cleanly at p1.north!)
+% =====================================================================
+\def\railx{9.35}
+
+\node[font=\sffamily\footnotesize\bfseries, text=navyDark, align=center, anchor=north] (stitle)
+  at (\railx, 0 |- p1.north) {Shared State \&\\Lagged Snapshots};
+
+\node[statecard] (st1) at (\railx, 0 |- s1c.center) {
+  \textbf{\texttt{knowledge[x,y]} \& positions}\\
+  Mutated live during Phase~1 (\textit{intra-step asynchronous effects}).
+};
+\node[statecard] (st2) at (\railx, 0 |- s1f.center) {
+  \textbf{Prestige stocks ($P_{\text{out}}, P_{\text{van}}, P_{\text{vis-mix}}$)}\\
+  Updated in Phase~1(f) / Phase~2; $P_{\text{van}}$ weights peers in Phase~1(b).
+};
+\node[statecard] (st3) at (\railx, 0 |- p4.center) {
+  \textbf{\texttt{previous\_knowledge}}\\
+  Step-start snapshot from $t{-}1$; read \& overwritten in Phase~4.
+};
+\node[statecard] (st4) at (\railx, 0 |- p5.center) {
+  \textbf{Fitness weights $W_a$}\\
+  Reads $P_{\text{out}}$, $P_{\text{vis-mix}}$, $V^{\text{unw}}_a$, or $V_{\text{stock},a}$ in Phase~5.
+};
+\node[statecard] (st5) at (\railx, 0 |- p7.center) {
+  \textbf{\texttt{model.links} \& \texttt{current\_local\_merit}}\\
+  Updated in Phases~6 \&~8; read with \textit{1-step lag} in Phases~1(b) \&~6.
+};
+\node[statecard] (st6) at (\railx, 0 |- p8.center) {
+  \textbf{$\bar{d}_{\text{global}}$ (\texttt{agent\_avg\_distance})}\\
+  Refreshed in Phase~8; read by Phase~1(b) on step $t{+}1$.
+};
+
+\begin{scope}[on background layer]
+  \node[
+    draw=borderGray!85,
+    line width=0.8pt,
+    fill=railBg,
+    rounded corners=5pt,
+    inner xsep=8pt,
+    inner ysep=8pt,
+    fit=(stitle)(st1)(st6)
+  ] (staterail) {};
+\end{scope}
+
+% Perfectly horizontal dotted connectors between main spine and state rail
+\draw[statearrow, <->] (p1.east |- st1.west) -- (st1.west);
+\draw[statearrow, <->] (p1.east |- st2.west) -- (st2.west);
+\draw[statearrow, <->] (p4.east |- st3.west) -- (st3.west);
+\draw[statearrow, <-]  (p5.east |- st4.west) -- (st4.west);
+\draw[statearrow, <->] (p7.east |- st5.west) -- (st5.west);
+\draw[statearrow, ->]  (p8.east |- st6.west) -- (st6.west);
+
+% =====================================================================
+% STEP LOOP-BACK ARROW (t -> t + 1)
+% =====================================================================
+\draw[->, line width=1.15pt, color=navyDark!80, rounded corners=6pt]
+  (p8.south) -- ++(0,-0.48)
+  -| ($(staterail.east)+(0.68,0)$)
+  |- (p0.east)
+  node[pos=0.25, sloped, above, font=\sffamily\scriptsize\bfseries, text=navyDark]
+  {Carry state to next step ($t \leftarrow t{+}1$)};
+
+\end{tikzpicture}
+\end{document}

@@ -12,3 +12,6 @@ backlog. `IDEA.md` (repository root) is authoritative.
 | UE-0003 | Endogenous supervision capacity and mentorship congestion caps to curb dynastic mega-clusters | unexplored |
 | UE-0004 | Population size ($N = 20$) in the evolutionary curiosity loop: drift against selection, density | unexplored |
 | UE-0005 | Open items if the `CONT8` storyline becomes the article (Paper v3.5 relation, setups, solutions and robustness under evolution, positioning, venue, housekeeping) | unexplored |
+| UE-0006 | Functional-form and spatial-aggregation alternatives for perceived tile merit ($M^P, T, V$: legacy linear distance blend, pairwise gravity pull, weighted mean, CES, Leontief, brightest-star, softmax) | explored (report `output/reports/perceived_merit_forms_v1.md`; disposition pending) |
+| UE-0007 | Return to pairwise local gravity visibility ($1/(d+1)^\phi$) vs. globalized centroid (Jensen's inequality, multi-cluster preservation, making $\delta$ first-order) | unexplored |
+| UE-0008 | Judging past rewards from contemporary positions (spatial-provenance "sleeping beauty" revaluation & current-spotlight halo) | unexplored |
