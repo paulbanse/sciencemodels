@@ -1,8 +1,17 @@
 """N = 20 against N = 50 on every landscape, for one refill mode of the refill screen.
 
 Paul (2026-12-14) asked for a graphical comparison of N = 20 and N = 50
-across all grid types, with random refill (``random_cells``). ``--refill``
-takes any ``ADR-0005`` mode of ``run_refill_screen.py``.
+across all grid types, with random refill (``random_cells``), and then for
+the same figure for every refill mode. ``--refill`` takes any ``ADR-0005``
+mode of ``run_refill_screen.py``, or ``all`` for the five in turn.
+
+``--set`` picks the landscapes, as in ``analyse_refill_screen.py``:
+
+- ``first3`` (default): the three landscapes run first. Output
+  ``<refill>_n20_vs_n50``, the figure in ``output/reports/refill_screen_v1.md``.
+- ``all``: the five landscapes, concentrated to flat. Output
+  ``<refill>_n20_vs_n50_all``. The five refill figures share their y-scales,
+  so they can be compared side by side.
 
 Reads the stored runs only (``data/refill_screen_v1/runs``, 20 runs per
 cell). One column per landscape, three rows:
@@ -17,8 +26,8 @@ cell). One column per landscape, three rows:
 3. **Curiosity distribution at t = 800**, pooled over the 20 runs: the
    share of researchers in each tenth of the curiosity range.
 
-Output: ``data/refill_screen_v1/figures/<refill>_n20_vs_n50.{pdf,png}``. The
-script also prints the numbers quoted with the figure.
+Output: ``data/refill_screen_v1/figures/<refill>_n20_vs_n50[_all].{pdf,png}``.
+The script also prints the numbers quoted with the figure.
 """
 from __future__ import annotations
 
@@ -34,8 +43,11 @@ import numpy as np  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 ROOT = REPO / "data" / "refill_screen_v1"
-LANDSCAPES = {"mgstd5": "Two hills (mgstd5)", "noisypr5": "Noisy hill (noisypr5)",
-              "randominit": "Noise (randominit)"}
+LAND_TITLES = {"gaussstd5": "One hill (gaussstd5)", "mgstd5": "Two hills (mgstd5)",
+               "mg6std5": "Six hills (mg6std5)", "noisypr5": "Noisy hill (noisypr5)",
+               "randominit": "Noise (randominit)"}
+SETS = {"first3": ["mgstd5", "noisypr5", "randominit"],
+        "all": ["gaussstd5", "mgstd5", "mg6std5", "noisypr5", "randominit"]}
 REFILL_NAMES = {"off": "no refill", "random_cells": "random-cells refill",
                 "gaussian_neighbour": "Gaussian-neighbour refill",
                 "periodic_peak": "periodic-peak refill",
@@ -56,26 +68,60 @@ def smooth(x: np.ndarray, w: int = SMOOTH) -> np.ndarray:
     return np.array([x[max(0, i - h): i + h + 1].mean() for i in range(len(x))])
 
 
+def cell_series(refill: str, n: int, land: str) -> dict:
+    """Time axis, mean curiosity per run, smoothed harvest per run, final curiosity."""
+    runs = load(f"{refill}_n{n}_{land}")
+    return {"runs": runs,
+            "t": np.asarray(runs[0]["traj"]["step"], float) / GEN,
+            "mc": np.array([r["traj"]["mean_c"] for r in runs], float),
+            "hv": np.array([smooth(np.asarray(r["traj"]["flow_window"], float) * (GEN / RECORD))
+                            for r in runs]),
+            "final": np.concatenate([r["final_curiosity"] for r in runs])}
+
+
+def shared_limits(lands: list[str]) -> tuple[float, float]:
+    """Upper y-limits of the harvest and histogram rows over every refill mode."""
+    top_h, top_s = 0.0, 0.0
+    for refill in REFILL_NAMES:
+        for land in lands:
+            for n in (20, 50):
+                c = cell_series(refill, n, land)
+                hv = c["hv"]
+                band = hv.mean(axis=0) + 1.96 * hv.std(axis=0, ddof=1) / np.sqrt(len(hv))
+                top_h = max(top_h, float(band.max()))
+                top_s = max(top_s, float(np.max(np.histogram(c["final"], bins=np.linspace(0, 1, 11))[0]
+                                                / len(c["final"]))))
+    return 1.05 * top_h, 1.08 * top_s
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--refill", default="random_cells", choices=tuple(REFILL_NAMES))
-    refill = ap.parse_args().refill
+    ap.add_argument("--refill", default="random_cells", choices=tuple(REFILL_NAMES) + ("all",))
+    ap.add_argument("--set", choices=tuple(SETS), default="first3")
+    args = ap.parse_args()
+    lands = SETS[args.set]
+    limits = shared_limits(lands) if args.set == "all" else None
+    for refill in (REFILL_NAMES if args.refill == "all" else (args.refill,)):
+        suffix = "" if args.set == "first3" else f"_{args.set}"
+        plot(refill, lands, ROOT / "figures" / f"{refill}_n20_vs_n50{suffix}", limits)
+    return 0
+
+
+def plot(refill: str, lands: list[str], out: Path, limits: tuple[float, float] | None) -> None:
     plt.rcParams.update({
         "font.size": 8, "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT,
         "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.grid": True, "grid.color": GRID,
         "grid.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
         "legend.frameon": False, "pdf.fonttype": 42})
-    fig, axs = plt.subplots(3, 3, figsize=(7.2, 7.4), sharey="row")
+    width = 7.2 if len(lands) == 3 else 2.3 * len(lands)
+    fig, axs = plt.subplots(3, len(lands), figsize=(width, 7.4), sharey="row")
     numbers: dict = {}
-    for j, (land, title) in enumerate(LANDSCAPES.items()):
+    for j, land in enumerate(lands):
+        title = LAND_TITLES[land]
         for n in (20, 50):
-            runs = load(f"{refill}_n{n}_{land}")
+            c = cell_series(refill, n, land)
+            runs, t, mc, hv, final = c["runs"], c["t"], c["mc"], c["hv"], c["final"]
             col = COLOURS[n]
-            t = np.asarray(runs[0]["traj"]["step"], float) / GEN
-            mc = np.array([r["traj"]["mean_c"] for r in runs], float)
-            hv = np.array([smooth(np.asarray(r["traj"]["flow_window"], float) * (GEN / RECORD))
-                           for r in runs])
-            final = np.concatenate([r["final_curiosity"] for r in runs])
             # 1. mean curiosity, single runs and their mean
             ax = axs[0, j]
             for row in mc:
@@ -115,6 +161,9 @@ def main() -> int:
         axs[2, j].set_xlabel("Curiosity at t = 800")
         axs[2, j].grid(axis="x", visible=False)
     axs[0, 0].set_ylim(0, 1)
+    if limits is not None:  # one scale for the five refill figures
+        axs[1, 0].set_ylim(0, limits[0])
+        axs[2, 0].set_ylim(0, limits[1])
     axs[0, 0].set_ylabel("Mean curiosity\n(thin: single runs)")
     axs[1, 0].set_ylabel("Knowledge harvested per generation\n(share of the stock)")
     axs[2, 0].set_ylabel("Share of researchers")
@@ -123,13 +172,11 @@ def main() -> int:
              "20 runs per cell", ha="center", va="top", fontsize=7.5, color=TEXT2)
     fig.legend(handles, names, loc="upper center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, 0.978))
     fig.tight_layout(rect=(0, 0, 1, 0.945), h_pad=1.6)
-    out = ROOT / "figures" / f"{refill}_n20_vs_n50"
     out.parent.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out.with_suffix(f".{ext}"), dpi=200)
     plt.close(fig)
-    print(json.dumps(numbers, indent=1))
-    return 0
+    print(json.dumps({"figure": out.name, **numbers}, indent=1))
 
 
 if __name__ == "__main__":
