@@ -198,6 +198,20 @@ $p < 0.001$).
 | Corr(prestige, ideal merit), last generation | **0.050** | **0.269** | 0.000 | **0.044** | 0.018 | 0.001 | 0.009 | 0.610 |
 | Share on the most crowded tile, last generation | 0.011 | 0.001 | 0.012 | 0.015 | 0.006 | 0.002 | 0.007 | 0.945 |
 
+*Between runs* is the share of the variance that comes from runs with the
+same settings (same refill, $N$ and landscape; only the seed differs), the
+ANOVA residual. The seed sets:
+
+- the initial landscape draw;
+- the founders' curiosities and positions;
+- every move, supervisor draw and mutation.
+
+For curiosity, 77% of the spread across the 600 runs is of this kind:
+repeats of one setting end far apart, because selection in a small
+population drifts. The effect of $N$ is still clear ($p = 4 \times
+10^{-32}$), because 20 runs per cell pin each mean down. The harvest, by
+contrast, is almost fully set by the settings (4% between runs).
+
 **Mean curiosity at $t = 800$** (mean $\pm$ 95% interval over 20 runs).
 
 | | `off` | `random_cells` | `gaussian_neighbour` | `periodic_peak` | `potential_landscape` |
@@ -236,6 +250,31 @@ steps (mean over runs); its last generation yields 0.003.
 - Crowding: on average 55% of researchers share the most crowded tile
   (cell means 0.41–0.65). No factor explains it: 95% of its variance is
   between runs.
+
+**$N = 20$ against $N = 50$ with random-cells refill** (added 2026-12-14
+at Paul's request; `scripts/evolution/plot_refill_screen.py --refill
+random_cells`).
+
+![Random-cells refill, $N = 20$ (blue) against $N = 50$ (orange) on the
+three landscapes. Top: mean curiosity, single runs (thin) and their mean
+(thick). Middle: harvest per generation, mean over runs with 95% band
+(per-run moving average over 50 steps). Bottom: curiosity at $t = 800$,
+pooled over the 20 runs.](../../data/refill_screen_v1/figures/random_cells_n20_vs_n50.png)
+
+- The two population sizes start together and part after two to three
+  generations. At $t = 800$, mean curiosity is 0.38–0.40 for $N = 20$ and
+  0.25–0.27 for $N = 50$ on the three landscapes.
+- Single runs spread widely:
+  - at $N = 20$ they end between 0.10 and 0.92 (SD 0.22–0.26 across runs);
+  - at $N = 50$, between 0.09 and 0.78 (SD 0.16–0.19).
+- At $t = 800$:
+  - the share of researchers with $c \le 0.2$ is 0.27–0.33 for $N = 20$
+    and 0.52–0.53 for $N = 50$;
+  - the share with $c \ge 0.5$ is 0.31–0.35 for $N = 20$ and 0.14–0.19 for
+    $N = 50$.
+- Harvest in the last generation: 0.080–0.094 for $N = 20$, 0.213–0.237 for
+  $N = 50$. Per researcher that is 0.0040–0.0047 and 0.0043–0.0047: the
+  larger, less curious population harvests about as much per head.
 
 **Anchor: Jakob's Part A baseline** (`off`, $N = 20$, mutation SD 0.05,
 seeds 0–19; his values from `output/reports/darwinian_curiosity_v1.md`).
