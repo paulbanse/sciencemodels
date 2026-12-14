@@ -7,4 +7,4 @@ holds known technical or conceptual dead ends (`DE-####-<slug>.md`).
 
 | BUG | Title | Status |
 | --- | --- | --- |
-| (none open) | - | - |
+| `BUG-0007-stale-typology-gate-and-clock-copy.md` | Stale typology gate: source canary count and ADR-0003 clock copy drift | open |

@@ -121,9 +121,12 @@ class EvolutionModel(GaussianRefillModel):
         self.mutation_sd = float(mutation_sd)
         self.refill_sigma = None if refill_sigma is None else float(refill_sigma)
         self.fitness_prestige_stock = fitness_prestige_stock
-        # Maintained only when selection uses one of them: other arms are untouched.
-        self._vanishing_copies = ({fitness_prestige_stock: VANISHING_COPIES[fitness_prestige_stock]}
-                                  if fitness_prestige_stock in VANISHING_COPIES else {})
+        # ADR-0006 Module 2 made ``prestige_visibility_vanishing`` a native
+        # Scientist stock, updated inside ``increase_prestige``.  The old
+        # driver-side copy is therefore retired: keeping it would apply the
+        # decay and credit twice.  ``VANISHING_COPIES`` stays as a historical
+        # mapping only.
+        self._vanishing_copies = {}
         self.record_every = record_every
         self.births: list[tuple] = []
         self.trajectory: list[dict] = []

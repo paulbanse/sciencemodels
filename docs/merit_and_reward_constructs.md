@@ -1,16 +1,19 @@
 ---
 title: "Merit, Perception, Reward, and Fitness Constructs in sciencemodels: Complete Code Audit and Causal Analysis"
-version: 1.0
+version: 1.3
 date: 2026-12-14
-tags: [sciencemodels, merit, reward, visibility, prestige, fitness, causal-grammar, proxy-failure, code-audit]
+tags: [sciencemodels, merit, reward, visibility, prestige, fitness, causal-grammar, proxy-failure, code-audit, adr-0006]
 project: sciencemodels
 revision-vehicle: strikethrough
 revision-renders: "md, pdf, html"
 ---
 
+**Version 1.3** (December 2026) — accepted `ADR-0006` Modules 1 and 2 implemented and line-anchored: two-stage Cobb--Douglas with globalized-centroid visibility ($M^I, \hat{M}^I, V, \Pi, T, M^P$), harvested-only credit, and the canonical $2 \times 2$ prestige stock matrix (objective/perceived $\times$ cumulative/vanishing) with scale-normalized peer-filtered recognition.
+**Version 1.2** (December 2026) — Module 1 alignment pass.
+**Version 1.1** (December 2026)
 **Version 1.0** (December 2026)
 
-> **Purpose and Provenance.** This document provides an exhaustive, line-anchored technical and conceptual reference for every construct of **tile knowledge**, **perceived merit**, **movement reward**, **harvest credit**, **prestige stock**, **dyadic collaborator utility**, and **intergenerational reproduction fitness** implemented across the `sciencemodels` codebase and its experiment drivers. Every formula and line reference was verified directly against the working tree at commit `45bbc03` (branch `jokoexplore`) and cross-checked against both live manuscripts: `drafts/paper_darwinian_v1.md` (v1.1, the current `CONT8` Darwinian centerpiece draft) and `drafts/paper_sketch_v1.md` (v3.5, the static-baseline archive). All numerical statements remain **model-internal and not calibrated** (owner ruling, 2026-11-13).
+> **Purpose and Provenance.** This document provides an exhaustive, line-anchored technical and conceptual reference for every construct of **tile knowledge / true intrinsic merit ($M^I_t$)**, **perceived intrinsic merit ($\hat{M}^I_{a,t}$)**, **globalized-centroid visibility ($V_{a,t}, \Pi_{a,t}$)**, **trendiness ($T_{a,t}$)**, **perceived tile merit ($M^P_{a,t}$)**, **harvest credit**, **the canonical $2 \times 2$ prestige stock matrix**, **dyadic collaborator utility**, and **intergenerational reproduction fitness** implemented across the `sciencemodels` codebase and its experiment drivers. Every formula and line reference was verified directly against the live working tree after the `ADR-0006` Module 1/2 code alignment and cross-checked against both live manuscripts: `drafts/paper_darwinian_v1.md` (v1.1, the current `CONT8` Darwinian centerpiece draft) and `drafts/paper_sketch_v1.md` (v3.5, the static-baseline archive). Canonical master construct definitions are in `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Modules 1 and 2 accepted; downstream constructs deferred to `ADR-0007`), with functional-form alternatives in `AdmiralsLog/unexplored/UE-0006-perceived-merit-functional-forms.md`. All numerical statements remain **model-internal and not calibrated** (owner ruling, 2026-11-13).
 
 ---
 
@@ -21,7 +24,7 @@ In models of scientific credit, a single informal word — "merit" or "reward" �
 The causal power of `sciencemodels` rests on keeping these layers **architecturally separate**. Across the core package (`sciencemodels/agents.py`, `sciencemodels/model.py`, `sciencemodels/metrics.py`) and the driver-side subclasses (`scripts/darwinian_curiosity/`, `scripts/interventions/`, `scripts/typology/`), the model distinguishes:
 
 1. **Five tile-knowledge and merit constructs** (Section 2): standing tile stock $k_{xy}(t)$, noisy ex-ante perceived novelty $\hat{k}_i(p)$, population reference knowledge $\bar{k}$, post-harvest 5-tile neighborhood value $M_{\text{local}}(p)$, and the external, reward-independent greedy-planner shortfall $G = M^*$ (`ideal_Merit`).
-2. **Five distinct reward and selection payoff layers** (Section 3): ex-ante Cobb–Douglas movement utility $R_i(p)$, ex-post physical harvest flow and credit pooling $v_i(t)$, three prestige stocks updated simultaneously on every harvest ($P_{\text{out}}$, $P_{\text{van}}$, $P_{\text{vis-mix}}$), Tier `M2` dyadic partner-choice utility $U_{ij}$, and intergenerational supervisor-roulette fitness $W_i$.
+2. **Five distinct reward and selection payoff layers** (Section 3): ex-ante Cobb–Douglas movement utility $R_i(p)$, ex-post physical harvest flow and credit pooling $v_i(t)$, the canonical $2 \times 2$ prestige stock matrix updated simultaneously on every harvest ($P^{\text{obj,cum}}$, $P^{\text{obj,van}}$, $P^{\text{perc,cum}}$, $P^{\text{perc,van}}$), Tier `M2` dyadic partner-choice utility $U_{ij}$, and intergenerational supervisor-roulette fitness $W_i$.
 
 Auditing the live code side-by-side with the manuscripts also uncovered **five subtle code-vs-draft discrepancies and mathematical invariances** (Section 4) — most notably that `Scientist.visibility` stored on the agent is **always unweighted headcount proximity** $V^{\text{unw}}_i$ ($d_{\text{own}}$) even when movement uses prestige-weighted proximity $d_{\text{own},P}$, and that both global normalizers ($\bar{k}$ and $\bar{d}_{\text{global}}+1$) cancel algebraically out of every Cobb–Douglas movement decision. Section 5 explains how these exact architectural choices shape the causal mechanism behind static proxy failure, the Darwinian curiosity collapse, the low tipping point ($\beta^* \approx 0.23\text{–}0.39$), and the PhD-lottery policy inversion.
 
@@ -36,14 +39,14 @@ Inside `MyModel.step()` (`sciencemodels/model.py:735-741`), each simulation step
 | Phase | Method & Anchor | Operations & State Reads/Writes |
 | :--- | :--- | :--- |
 | **0. Pre-step hooks** *(subclasses only)* | `DarwinianModel.step` (`run_darwinian_curiosity.py:342-352`), `InterventionsModel.step` (`run_interventions_v1.py:197-200`) | Updates junior perception noise `a.epsilon` (if `epsilon_junior` active); executes sabbatical relocation `_sabbatical_relocate()` for agents on tiles with $k < 0.025$ (if `p_reloc > 0`). |
-| **1. Asynchronous agent loop** *(shuffled order)* | `temp.shuffle_do("step")` (`model.py:739`) $\to$ `Scientist.step()` (`agents.py:231-286`) | For each scientist $i$ sequentially: **(a)** reads standing knowledge $k_{\text{pos}_i}$ (noise-free) and noisy $k_p(1+\epsilon_i\eta_{i,p})$ on 4 von Neumann neighbors (`agents.py:237-250`); **(b)** computes movement reward $R_i(p)$ via `compute_all_rewards()` using current `agent_avg_distance` (from step $t-1$), current `avg_current_agent_knowledge`, peers' current positions & `prestige_vanishing`, and previous step's `model.links` (`agents.py:142-226`); **(c)** moves if `best_reward - total_current_reward > 0` and stores **unweighted** `self.visibility` (`agents.py:257-261`); **(d)** records `knowledge_before = compute_knowledge(self.pos)` and calls `model.farm(self.pos, self)` (depletes tile $k \leftarrow (1-h)k$, updates `harvest_profile` if `profile_overlap`, calls `update_knowledge()`, `model.py:471-482`); **(e)** increments `self.age += 0.5` (`ADR-0003`) and updates `self.last_tile_knowledge = k_after` (`agents.py:266-269`); **(f)** accrues credit $v_i(t)$ (`knowledge_before * harvest` under `"harvested"`, or `last_tile_knowledge` under `"post_tile"`), either immediately via `increase_prestige(v)` (`"structural"`) or buffered in `_pending_prestige` (`"equal_split"`, `agents.py:270-286`). |
-| **2. Equal-split pooling** *(if active)* | `end_loop_update()` $\to$ `_redistribute_equal_split()` (`model.py:640-675, 690-693`) | Pools buffered `_pending_prestige` among linked co-located agents on each tile and calls `increase_prestige(pool)` before planner evaluation and dyadic scoring. |
+| **1. Asynchronous agent loop** *(shuffled order)* | `temp.shuffle_do("step")` (`model.py:750-756`) $\to$ `Scientist.step()` (`agents.py:376-436`) | For each scientist $i$ sequentially: **(a)** reads standing knowledge $k_{\text{pos}_i}$ (noise-free) and noisy $k_p(1+\epsilon_i\eta_{i,p})$ on 4 von Neumann neighbors (`agents.py:198-227`); **(b)** computes movement reward $R_i(p)$ via `compute_all_rewards()` using current `agent_avg_distance` (from step $t-1$), current `avg_current_agent_knowledge`, peers' current positions & `prestige_vanishing`, and previous step's `model.links` (`agents.py:322-351`); **(c)** moves if `best_reward - total_current_reward > 0` and stores **unweighted** `self.visibility` (`agents.py:376-407`); **(d)** records `knowledge_before = compute_knowledge(self.pos)` and calls `model.farm(self.pos, self)` (depletes tile $k \leftarrow (1-h)k$, updates `harvest_profile` if `profile_overlap`, calls `update_knowledge()`, `model.py:486-497`); **(e)** increments `self.age += 0.5` (`ADR-0003`) and updates `self.last_tile_knowledge = k_after` (`agents.py:410-412`); **(f)** accrues the harvested flow $v_i(t) = h k_{\text{before}}$ (only `"harvested"`; `"post_tile"` is rejected at construction per `ADR-0006` Module 2.1), either immediately via `increase_prestige(v)` (`"structural"`) or buffered in `_pending_prestige` (`"equal_split"`, `agents.py:413-421`). |
+| **2. Equal-split pooling** *(if active)* | `end_loop_update()` $\to$ `_redistribute_equal_split()` (`model.py:655-690, 704-708`) | Pools buffered `_pending_prestige` among linked co-located agents on each tile and calls `increase_prestige(pool)` before planner evaluation and dyadic scoring. Under `ADR-0006` Module 2 this updates all four prestige cells. |
 | **3. Smoothed visibility stock** *(v2 subclass only)* | `DarwinianV2Model.end_loop_update()` (`run_v2_smoothed_and_beta.py:135-145`) | Updates $V_{\text{stock},i}(t) = \gamma_v V_{\text{stock},i}(t-1) + \max(V^{\text{unw}}_i(t), 0)$ for all living agents **before** supervisor reproduction runs. |
-| **4. External planner evaluation** | `updateIdealMerit()` $\to$ `metrics.update_ideal_merit()` (`model.py:694`, `metrics.py:53-107`) | Evaluates all active agents against `previous_knowledge` (snapshot from end of step $t-1$), assigns `ideal_Merit` and accumulates `ideal_merit_cum`, then overwrites `previous_knowledge = knowledge.copy()`. Runs **before** births/retirements so step-$t$ newborns stay `np.nan` (`BUG-0006`). |
-| **5. Demographic reproduction & turnover** | `__generate_new_agents()` (`model.py:557-617, 695`; overridden in `DarwinianModel` / `DarwinianV3Model`) | Draws $\lfloor t g \rfloor - \lfloor (t-1) g \rfloor$ supervisors by roulette $p_i \propto W_i^\alpha$ (or mixed-funding lottery $f_{\text{lot}}$), spawns newcomers on supervisor's tile (or `r_spawn`) with `prestige = 0`, `ideal_Merit = np.nan`, `ideal_merit_cum = 0.0`, `current_local_merit = 0`. Retires oldest agent(s) under `fixed_span` (or `tenure >= tau_max` under `age_hazard_*`). |
-| **6. Dyadic partner choice** *(Tier `M2` only)* | `metrics.dyadic_step()` (`model.py:696-697`, `metrics.py:201-247`) | Computes $U_{ij}$ from current `dyadic_visibility_stock`, closeness $C_{ij}$, and `current_local_merit` *(note: before Phase 8 refreshes `current_local_merit`!)*; forms and dissolves declared links in `model.links`. |
-| **7. Refill / new questions** *(if active)* | `_generate_new_questions()` (`model.py:677-684, 698`) | Refills depleted occupied tiles (legacy `new_questions=True`) or executes subclass refill rule (`ADR-0005` / `InterventionsModel` / `refill_gaussian`). |
-| **8. Macro stats, local merit & teams** | `end_loop_update()` (`model.py:700-733`) | Recomputes `explored_percentage`, `agent_avg_distance` ($\bar{d}_{\text{global}}$), `percentage_knowledge_harvested`, refreshes `agent.current_local_merit = local_merit(agent.pos)` for all agents, computes co-location `teams` (`metrics.compute_teams`), collects `datacollector` rows, and updates milestone step goals. |
+| **4. External planner evaluation** | `updateIdealMerit()` $\to$ `metrics.update_ideal_merit()` (`model.py:710`, `metrics.py:53-107`) | Evaluates all active agents against `previous_knowledge` (snapshot from end of step $t-1$), assigns `ideal_Merit` and accumulates `ideal_merit_cum`, then overwrites `previous_knowledge = knowledge.copy()`. Runs **before** births/retirements so step-$t$ newborns stay `np.nan` (`BUG-0006`). |
+| **5. Demographic reproduction & turnover** | `__generate_new_agents()` (`model.py:572-632, 711`; overridden in `DarwinianModel` / `DarwinianV3Model`) | Draws $\lfloor t g \rfloor - \lfloor (t-1) g \rfloor$ supervisors by roulette $p_i \propto W_i^\alpha$ (or mixed-funding lottery $f_{\text{lot}}$), spawns newcomers on supervisor's tile (or `r_spawn`) with all four prestige stocks `0.0`, `ideal_Merit = np.nan`, `ideal_merit_cum = 0.0`, `current_local_merit = 0`. Retires oldest agent(s) under `fixed_span` (or `tenure >= tau_max` under `age_hazard_*`). |
+| **6. Dyadic partner choice** *(Tier `M2` only)* | `metrics.dyadic_step()` (`model.py:712-713`, `metrics.py:201-247`) | Computes $U_{ij}$ from current `dyadic_visibility_stock`, closeness $C_{ij}$, and `current_local_merit` *(note: before Phase 8 refreshes `current_local_merit`!)*; forms and dissolves declared links in `model.links`. |
+| **7. Refill / new questions** *(if active)* | `_generate_new_questions()` (`model.py:688-695, 714`) | Refills depleted occupied tiles (legacy `new_questions=True`) or executes subclass refill rule (`ADR-0005` / `InterventionsModel` / `refill_gaussian`). |
+| **8. Macro stats, local merit & teams** | `end_loop_update()` (`model.py:715-748`) | Recomputes `explored_percentage`, `agent_avg_distance` ($\bar{d}_{\text{global}}$), `percentage_knowledge_harvested`, refreshes `agent.current_local_merit = local_merit(agent.pos)` for all agents, computes co-location `teams` (`metrics.compute_teams`), collects `datacollector` rows, and updates milestone step goals. |
 
 Two structural consequences jump immediately from this execution table:
 - **Asynchronous intra-step interaction:** Because Phase 1 runs agents in shuffled order (`shuffle_do`), an agent who moves early in step $t$ depletes their tile by $2\%$ before a co-located peer farms it later in the same step, and also shifts their own position and `prestige_vanishing` before later movers evaluate distances in the same step.
@@ -55,7 +58,9 @@ Two structural consequences jump immediately from this execution table:
 
 Every notion of "how valuable or meritorious a tile/position is" in the repository maps to one of **five distinct constructs**.
 
-## 2.1 Standing Tile Knowledge: $k_{xy}(t)$
+## 2.1 Standing Tile Knowledge / True Intrinsic Merit: $M^I_t = k_{xy}(t)$
+
+> **Canonical symbol (`ADR-0006`, proposed):** True intrinsic merit $M^I_t$ is defined as the remaining harvestable stock $k_t$ on tile $t$ (`compute_knowledge(t)`). Under multiplicative depletion $k_t \leftarrow (1-h)k_t$, total harvest remaining on tile $t$ equals $\sum_{m=0}^\infty h(1-h)^m k_t = k_t$.
 
 - **Code location:** `grid.properties["knowledge"].data[x, y]` initialized in `MyModel._init_grid()` (`sciencemodels/model.py:68-121`), read via `MyModel.compute_knowledge(pos)` (`model.py:467-469`), mutated by `MyModel.farm(pos, agent)` (`model.py:471-475`).
 - **Initialization & normalization:** Raw landscape values $k^{\text{raw}}_{xy}$ are generated on a $20 \times 20$ torus (`sciencemodels/landscapes.py`) — canonical terrains are `mgstd5` (`multipleGaussians`, 2 peaks, $\sigma = 5$), `mg6` / `MultG6` (6 peaks, $\sigma = 5$), `noisypr5` / `Noisy2` (`noisyGaussian`, $U(0,1) + 5 \cdot G(x,y)$), and `randominit` ($U(0,1)$). Two normalization rules exist (`model.py:105-113`):
@@ -69,7 +74,9 @@ Every notion of "how valuable or meritorious a tile/position is" in the reposito
   $$k_{xy} \;\leftarrow\; (1 - h)\, k_{xy}, \qquad h = 0.02.$$
   If $m$ agents occupy tile $(x, y)$ during step $t$, each extracts $2\%$ of what remains when their turn arrives, leaving $(1 - h)^m k_{xy}$ at the end of the step.
 
-## 2.2 Ex-Ante Perceived Tile Novelty: $\hat{k}_i(p)$
+## 2.2 Ex-Ante Perceived Intrinsic Merit (Perceived Tile Novelty): $\hat{M}^I_{a,t}$ ($\hat{k}_i(p)$)
+
+> **Canonical symbol (`ADR-0006`, proposed):** Perceived intrinsic merit $\hat{M}^I_{a,t}$ maps true intrinsic merit $M^I_t$ through the perception filter: exact ($M^I_t$) when occupied by focal agent $a$, and noisy ($M^I_t(1+\epsilon_a\eta_{a,t})$) on uninhabited neighboring tiles. See `ADR-0006` for the code-alignment note on peer-occupied neighbor tiles and lower clamping ($\hat{M}^I_{a,t} \ge 0$).
 
 - **Code location:** `Scientist.step()` (`sciencemodels/agents.py:233-250`).
 - **Choice set:** The 5-tile von Neumann neighborhood — the agent's current tile $\text{pos}_i$ plus the 4 orthogonal torus neighbors $\mathcal{N}_4(\text{pos}_i)$ (`moore=False, include_center=False`).
@@ -136,7 +143,13 @@ Every notion of "how valuable or meritorious a tile/position is" in the reposito
 
 What is loosely called "the reward" in fact spans **five distinct layers** in the codebase:
 
-## 3.1 Layer A — Ex-Ante Movement Reward: $R_i(p)$
+## 3.1 Layer A — Ex-Ante Perceived Tile Merit / Movement Reward: $M^P_{a,t}$ ($R_i(p)$)
+
+> **Canonical target specification (`ADR-0006` Module 1, rulings 2026-12-14; diagram in `drafts/figures/perceived_merit_hierarchy.tex`):**
+> $$M^P_{a,t} = \big(\tilde{M}^I_{a,t}\big)^{\beta}\cdot \big(T_{a,t}\big)^{1-\beta}, \qquad T_{a,t} = V_{a,t}^{\,1-\delta}\cdot \Pi_{a,t}^{\,\delta} = \frac{\bar{d}_{\text{global}} + 1}{(d_{\text{own}}(a,t)+1)^{1-\delta}(d_{\text{own},P}(a,t)+1)^{\delta}},$$
+> using **globalized-centroid visibility** $V_{a,t} = (\bar{d}_{\text{global}}+1)/(d_{\text{own}}+1)$ and $\Pi_{a,t} = (\bar{d}_{\text{global}}+1)/(d_{\text{own},P}+1)$ consistently, with $\beta = c_a$ in standard practice and peer prestige construction deferred to `ADR-0006` Module 2.
+>
+> **Audit note against live commit `45bbc03` below:** Live code already matches $V_{a,t}$ and $\Pi_{a,t}$ (globalized centroid) and matches both endpoints $\delta \in \{0, 1\}$ bit-identically; only the interior-$w$ linear distance blend $d_{\text{eff}}(w) = (1-w)d_{\text{own}} + w d_{\text{own},P}$ (`agents.py:188-191`) needs to switch to Cobb--Douglas $V_{a,t}^{1-\delta}\Pi_{a,t}^\delta$ (legacy linear blend and local gravity alternatives are parked in `UE-0006`).
 
 - **Code location:** `Scientist.compute_all_rewards(pos, novelty)` (`sciencemodels/agents.py:142-206`), `_compute_visibility()` (`agents.py:117-118`), `partner_proximity()` (`agents.py:120-140`), and `_apply_move_pull()` (`agents.py:208-226`).
 - **Canonical Cobb–Douglas specification (`use_distance = True`):**
@@ -166,33 +179,45 @@ What is loosely called "the reward" in fact spans **five distinct layers** in th
 
 ## 3.2 Layer B — Ex-Post Harvest Flow and Credit Pooling: $v_i(t)$
 
-- **Code location:** `MyModel.farm()` (`model.py:471-482`), `Scientist.step()` (`agents.py:263-286`), and `MyModel._redistribute_equal_split()` (`model.py:640-675`).
+- **Code location:** `MyModel.farm()` (`model.py:486-497`), `Scientist.step()` (`agents.py:408-421`), and `MyModel._redistribute_equal_split()` (`model.py:655-690`).
 - **Physical extraction:** After moving (or staying), agent $i$ extracts $\Delta k_i(t) = h \cdot k_{\text{before}}(\text{pos}_i)$ with $h = 0.02$. Co-located agents farm independently and sequentially — there is **no team-production multiplier** anywhere in the codebase.
-- **Accrual base (`prestige_accrual`, `agents.py:275-286`):**
-  $$v^{\text{raw}}_i(t) \;=\; \begin{cases} h \cdot k_{\text{before}}(\text{pos}_i), & \texttt{prestige\_accrual = "harvested"} \quad\text{(canonical post-Path-0 default)}, \\[4pt] (1 - h) \cdot k_{\text{before}}(\text{pos}_i) = k_{\text{after}}, & \texttt{prestige\_accrual = "post\_tile"} \quad\text{(legacy toggle; } 49\times \text{ larger)}. \end{cases}$$
+- **Accrual base (`prestige_accrual`, `agents.py:413-421`):**
+  $$v_i(t) \;=\; h \cdot k_{\text{before}}(\text{pos}_i), \qquad \texttt{prestige\_accrual = "harvested"}.$$
+  The legacy `"post_tile"` toggle credited the remaining post-harvest tile value $(1 - h)k_{\text{before}}$ (about $49\times$ the harvested flow). `ADR-0006` Module 2.1 classifies it as an **implementation error**: `MyModel.__init__` (`model.py:249-259`) now raises a `ValueError` for `"post_tile"` and accepts only `"harvested"`.
 - **Credit sharing (`credit_sharing`, Tier `M2`):**
-  - `"structural"` (default): $v_i(t) = v^{\text{raw}}_i(t)$, credited immediately via `self.increase_prestige(v_i(t))`.
-  - `"equal_split"`: buffers $v^{\text{raw}}_i(t)$ in `self._pending_prestige` and `self._pending_tile = self.pos`. At the start of `end_loop_update()` (`model.py:690-693`), on each tile $p$, let $L_p$ be the subset of co-located agents who share at least one declared link in `model.links` with another agent on tile $p$. If $|L_p| \ge 2$, every agent $i \in L_p$ is credited the pooled average:
-    $$v_i(t) \;=\; \frac{1}{|L_p|} \sum_{a \in L_p} v^{\text{raw}}_a(t),$$
-    while unlinked agents on the same tile keep their individual $v^{\text{raw}}_i(t)$.
+  - `"structural"` (default): $v_i(t)$ is credited immediately via `self.increase_prestige(v_i(t))`.
+  - `"equal_split"`: buffers $v_i(t)$ in `self._pending_prestige` and `self._pending_tile = self.pos`. At the start of `end_loop_update()` (`model.py:704-708`), on each tile $p$, let $L_p$ be the subset of co-located agents who share at least one declared link in `model.links` with another agent on tile $p$. If $|L_p| \ge 2$, every agent $i \in L_p$ is credited the pooled average:
+    $$v_i(t) \;=\; \frac{1}{|L_p|} \sum_{a \in L_p} v_a(t),$$
+    while unlinked agents on the same tile keep their individual flow.
 
-## 3.3 Layer C — The Three Prestige Stocks (`increase_prestige(v)`)
+## 3.3 Layer C — The Canonical $2 \times 2$ Prestige Stock Matrix (`increase_prestige(v)`)
 
-- **Code location:** `Scientist.increase_prestige(value)` (`sciencemodels/agents.py:98-115`). All three stocks start at `0.0` at birth (zero endowment transfer from supervisors). Every accrual $v = v_i(t)$ simultaneously updates:
+- **Code location:** `Scientist.objective_recognition_flow()` (`agents.py:105-111`), `Scientist.perceived_recognition_flow()` (`agents.py:113-140`), and `Scientist.increase_prestige()` (`agents.py:142-172`). All four stocks start at exactly `0.0` at birth (zero endowment transfer from supervisors; `agents.py:52-56`). Every credit $v = v_i(t)$ produces two recognition flows and advances all four cells under one memory law.
 
-1. **Cumulative output prestige — $P_{\text{out},i}$ (`prestige`):**
-   $$P_i(t) \;=\; P_i(t-1) + v_i(t).$$
-   Primary historical output proxy tested for merit alignment and elite concentration (`top10pct_prestige_share`, `gap_recent`). Confounded under `M1` by **tenure** (incumbents accumulate over more steps) and **location** (advisees spawn on supervisors' tiles).
+**The two recognition flows (ADR-0006 Module 2.3):**
 
-2. **Recency-weighted output prestige — $P_{\text{van},i}$ (`prestige_vanishing`):**
-   $$P_{\text{van},i}(t) \;=\; \gamma\, P_{\text{van},i}(t-1) + v_i(t),$$
-   where $\gamma = \texttt{vanishing\_factor\_for\_prestige} \in [0, 1]$ is a **retention multiplier** (not a decay rate: $\gamma = 1$ disables forgetting; canonical `ADR-0003` value $\gamma = 0.5^{1/10} \approx 0.933$ gives a 10-step / 5-year half-life; pre-ADR value was $0.9$). This is the exact stock that weights peers inside $d_{\text{own},P}$.
+1. **Objective output flow $r^{\text{obj}}_i(t)$:**
+   $$r^{\text{obj}}_i(t) \;=\; v_i(t).$$
+   Unfiltered epistemic discovery credit.
+2. **Perceived / peer-filtered flow $r^{\text{perc}}_i(t)$:**
+   $$\tilde{v}_i(t) \;=\; \begin{cases} \dfrac{v_i(t)}{\bar{v}(t)}, & \bar{v}(t) > 0, \\[6pt] 0, & \bar{v}(t) = 0, \end{cases} \qquad \bar{v}(t) \;=\; h\,\bar{k}(t),$$
+   $$r^{\text{perc}}_i(t) \;=\; \frac{1}{|S| - 1} \sum_{a \ne i} \big(\tilde{v}_i(t)\big)^{c_a} \cdot \big(V^{\text{unw}}_i(t)\big)^{1 - c_a}.$$
+   The normalizer $\bar{k} = \texttt{model.avg\_current\_agent\_knowledge}$ is the population reference tile knowledge (`model.py:466-468`); at step 1 it is initialized from the founders' initial tiles (`model.py:123-154, 466-468`). A zero or negative $\bar{v}$ returns exactly `0.0` (`agents.py:130-131`). The normalization puts raw harvest ($\sim 10^{-5}$) on the same $O(1)$ scale as visibility, eliminating the legacy distortion in which the lowest-curiosity peer dominated numerically (Section 4.3).
 
-3. **Hybrid visibility-filtered prestige — $P_{\text{vis-mix},i}$ (`prestige_visibility`):**
-   $$P_{\text{vis-mix},i}(t) \;=\; P_{\text{vis-mix},i}(t-1) + \frac{1}{|S| - 1} \sum_{a \ne i} v_i(t)^{\,c_a} \cdot V^{\text{unw}}_i(t)^{\,1 - c_a}.$$
-   Two subtle mechanics operate here:
-   - Each *peer* $a \ne i$ evaluates $i$'s harvest credit $v_i(t)$ through **peer $a$'s own curiosity $c_a$** as the Cobb–Douglas elasticity.
-   - $V^{\text{unw}}_i(t) = \texttt{self.visibility}$ is **always the unweighted headcount visibility** $V_i(w=0)$ (see Section 4.1), never the prestige-weighted $V_{\text{eff}}(w=1)$.
+**The four canonical cells (ADR-0006 Module 2.4):**
+
+| Recognition flow $\backslash$ memory | Cumulative ($\gamma = 1$) | Vanishing ($\gamma = \gamma_{\text{van}}$) |
+| :--- | :--- | :--- |
+| **Objective** $r^{\text{obj}}_i$ | $P^{\text{obj,cum}}_i$ (`prestige`): $P_i(t) = P_i(t-1) + r^{\text{obj}}_i(t)$ | $P^{\text{obj,van}}_i$ (`prestige_vanishing`): $P_{\text{van},i}(t) = \gamma P_{\text{van},i}(t-1) + r^{\text{obj}}_i(t)$ |
+| **Perceived** $r^{\text{perc}}_i$ | $P^{\text{perc,cum}}_i$ (`prestige_visibility`): $P^{\text{perc}}_i(t) = P^{\text{perc}}_i(t-1) + r^{\text{perc}}_i(t)$ | $P^{\text{perc,van}}_i$ (`prestige_visibility_vanishing`, **new 4th cell**): $P^{\text{perc,van}}_i(t) = \gamma P^{\text{perc,van}}_i(t-1) + r^{\text{perc}}_i(t)$ |
+
+Here $\gamma = \texttt{vanishing\_factor\_for\_prestige} \in [0, 1]$ is a **retention multiplier** (not a decay rate): $\gamma = 1$ disables forgetting; the canonical `ADR-0003` value $\gamma = 0.5^{1/10} \approx 0.933$ gives a 10-step / 5-year half-life (pre-ADR value $0.9$).
+
+**Properties and anchors:**
+- **Objective bit-identity:** `prestige` and `prestige_vanishing` keep the exact pre-Module-2 arithmetic and values. `tests/test_prestige_generation.py` pins the canary objective report digest and the full objective/movement trajectory SHA-256 against the pre-edit tree.
+- **Intentional perceived renormalization:** `prestige_visibility` and the new `prestige_visibility_vanishing` move from the old raw scale to the normalized scale. The two pinned smoke digest constants (test_smoke check 14a and `tests/test_perceived_merit.py`) were updated from `c625cd…`/`f8ebc7…` to `f04619…`/`5afd44…`; the objective/movement anchors did not move.
+- **Reporters:** no new `MyModel` datacollector reporters were added. `build_report()` (`io.py:25-54`) includes model-level collectors and public plain attributes, so adding one would have moved the pinned smoke digests for no analytical need. The fourth stock is available directly as `Scientist.prestige_visibility_vanishing` and is accepted by `entry_prestige_stock` and `dyadic_visibility_stock` (`model.py:262-303`).
+- **Selection interface:** `entry_prestige_stock` admits `prestige`, `prestige_vanishing`, `prestige_visibility`, and `prestige_visibility_vanishing` (`model.py:262-271`); `dyadic_visibility_stock` admits the same four plus `"entry"` (`model.py:297-307`).
 
 ## 3.4 Layer D — Dyadic Collaborator Utility: $U_{ij}$ (Tier `M2`)
 
@@ -200,7 +225,7 @@ What is loosely called "the reward" in fact spans **five distinct layers** in th
 - **Formula:** For proposer $i$ evaluating candidate $j \ne i$:
   $$U_{ij} \;=\; (1 - \lambda)\,\tilde{V}_j \;+\; \lambda\,\sqrt{\tilde{C}_{ij}\,\tilde{M}_j}, \qquad U_{ii} = 0,$$
   where $\lambda = \texttt{dyadic\_lambda} \in [0, 1]$ interpolates between pure status matching ($\lambda = 0$) and epistemic/spatial goal matching ($\lambda = 1$):
-  - $\tilde{V}_j$: min-max normalized over all living agents (`[0, 1]`, or `0.5` if degenerate) of `dyadic_visibility_stock` (`metrics.py:128-136`). Default is **`prestige_visibility`** (the hybrid stock $P_{\text{vis-mix},j}$); alternatives are `"prestige"`, `"prestige_vanishing"`, or `"entry"` (delegating to `entry_prestige_stock`).
+  - $\tilde{V}_j$: min-max normalized over all living agents (`[0, 1]`, or `0.5` if degenerate) of `dyadic_visibility_stock` (`metrics.py:128-136`). Default is **`prestige_visibility`** (the normalized perceived cumulative stock $P^{\text{perc,cum}}_j$); alternatives are `"prestige"`, `"prestige_vanishing"`, `"prestige_visibility_vanishing"`, or `"entry"` (delegating to `entry_prestige_stock`).
   - $\tilde{M}_j$: min-max normalized `current_local_merit` ($M_{\text{local},j}$).
   - $\tilde{C}_{ij}$: closeness matrix (`metrics.py:157-174`):
     - `"grid"` (default): $\tilde{C}_{ij} = 1 - d_{\text{torus}}(\text{pos}_i, \text{pos}_j) / \text{size}$ (note: on a $20\times 20$ torus the maximum Manhattan distance is $20 = \text{size}$, so $\tilde{C}_{ij} \in [0, 1]$).
@@ -216,7 +241,7 @@ When a new scientist is recruited ($\lfloor t g \rfloor - \lfloor (t-1) g \rfloo
 
 | Variant | Driver & Anchor | Exact fitness weight $W_i$ | Input stock read |
 | :--- | :--- | :--- | :--- |
-| **Base `MyModel`** | `model.py:537-546, 563-575` | $W_i = \texttt{getattr}(i, \texttt{entry\_prestige\_stock})$ (default `prestige`) | `prestige`, `prestige_vanishing`, or `prestige_visibility` |
+| **Base `MyModel`** | `model.py:543-552, 572-592` | $W_i = \texttt{getattr}(i, \texttt{entry\_prestige\_stock})$ (default `prestige`) | any of the four canonical stocks: `prestige`, `prestige_vanishing`, `prestige_visibility`, `prestige_visibility_vanishing` |
 | **Static interventions** | `InterventionsModel` (`run_interventions_v1.py:161-162`) | $p_i \propto W_i^{\,\alpha}$, $\alpha \in \{1.0, 0.5, 0.0\}$ | `entry_prestige_stock` |
 | **Darwinian `prestige`** | `DarwinianModel` (`run_darwinian_curiosity.py:218-219`) | $W_i = P_i$ | Cumulative output prestige $P_{\text{out},i}$ |
 | **Darwinian `prestige_visibility`** | `DarwinianModel` (`run_darwinian_curiosity.py:220-221`) | $W_i = P_{\text{vis-mix},i}$ | Hybrid peer-perceived prestige stock |
@@ -235,9 +260,10 @@ When a new scientist is recruited ($\lfloor t g \rfloor - \lfloor (t-1) g \rfloo
 | $d_{\text{own},P}$ / $V_{\text{eff}}(w)$ | **Primary social input** | — | — | — | Swept in Fig. 7 / Fig. 1b |
 | $V^{\text{unw}}_i$ (`a.visibility`, $w=0$) | Only when $w=0$ | **Feeds `prestige_visibility`** | Indirectly via `prestige_visibility` | **Direct fitness $W_i$** in all Darwinian visibility arms | Stored on agent |
 | $\Delta k_i = h k_{\text{before}}$ | — | **Accrual base** (`harvested`) | Cosine `harvest_profile` | — | Macro harvest share |
-| $P_{\text{out},i}$ (`prestige`) | — | Updated by $+v_i$ | Optional stock; assortativity | Default `M1` & Darwinian `prestige` / `beta_blend` | Primary proxy for `Corr`, `top10`, `gap_recent` |
-| $P_{\text{van},i}$ (`prestige_vanishing`) | **Peer weight in $d_{\text{own},P}$** | Updated by $\gamma P_{\text{van}} + v_i$ | Optional stock | Optional `entry_prestige_stock` | Robustness `Corr` |
-| $P_{\text{vis-mix},i}$ (`prestige_visibility`) | — | Updated by peer-curiosity mix | **Default $\tilde{V}_j$ stock** | Darwinian `prestige_visibility` arm | Robustness `Corr` |
+| $P^{\text{obj,cum}}_i$ (`prestige`) | — | Updated by $+r^{\text{obj}}_i$ | Optional stock; assortativity | Default `M1` & Darwinian `prestige` / `beta_blend` | Primary proxy for `Corr`, `top10`, `gap_recent` |
+| $P^{\text{obj,van}}_i$ (`prestige_vanishing`) | **Peer weight in $d_{\text{own},P}$** | Updated by $\gamma P^{\text{obj,van}} + r^{\text{obj}}_i$ | Optional stock | Optional `entry_prestige_stock` | Robustness `Corr` |
+| $P^{\text{perc,cum}}_i$ (`prestige_visibility`) | — | Updated by $+r^{\text{perc}}_i$ (normalized) | **Default $\tilde{V}_j$ stock** | Optional `entry_prestige_stock`; Darwinian `prestige_visibility` arm | Robustness `Corr` |
+| $P^{\text{perc,van}}_i$ (`prestige_visibility_vanishing`) | — | Updated by $\gamma P^{\text{perc,van}} + r^{\text{perc}}_i$ | Optional stock | Optional `entry_prestige_stock`; Darwinian `pvis_van` arm | Robustness `Corr` |
 | $M_{\text{local},i}$ (`current_local_merit`) | — | — | **Merit factor $\tilde{M}_j$** (1-step lag) | — | Local-consensus `Corr` & wedge $\Delta r$ |
 | $M^*_i$ (`ideal_Merit`) | — | — | — | — | **External Goal $G$** (`Corr`, `ideal_merit_cum`) |
 
@@ -274,15 +300,15 @@ $$\frac{R_i(p_1)}{R_i(p_2)} \;=\; \left(\frac{\hat{k}_i(p_1)}{\hat{k}_i(p_2)}\ri
 2. Movement is purely **scale-invariant in absolute tile knowledge**: multiplying the entire landscape by any positive constant (e.g. changing total stock or uniform proportional decay) leaves every movement choice strictly unchanged (except where depletion thresholds like sabbatical $k < 0.025$ or refill triggers bind).
 3. Inside the Darwinian reproduction roulette at step $t$, $\bar{d}_{\text{global}} + 1$ is constant across all agents evaluated in step $t$, so the selection ratio $W_i / W_j$ reduces to $(d_{\text{own},j} + 1)/(d_{\text{own},i} + 1)$ (pure inverse-distance centrality).
 
-## 4.3 Catch 3: Scale Mismatch and Curiosity-Amplification Inside `prestige_visibility`
+## 4.3 Catch 3 (Resolved in Module 2): The Legacy `prestige_visibility` Scale Distortion
 
-In `increase_prestige()` (`agents.py:100-106`), each harvest credits `prestige_visibility` with:
+Before the Module 2 alignment, `increase_prestige()` (`agents.py:100-106` in the pre-edit tree) credited `prestige_visibility` with the **raw** harvest flow:
 $$\Delta P_{\text{vis-mix},i}(t) \;=\; \frac{1}{|S|-1} \sum_{a \ne i} v_i(t)^{\,c_a} \cdot \big(V^{\text{unw}}_i(t)\big)^{1 - c_a}.$$
-Under canonical `"share"` + `"harvested"`, a typical harvest flow is $v_i(t) = 0.02 \times 0.0025 \approx 5 \times 10^{-5}$, whereas $V^{\text{unw}}_i(t) \sim O(1)$. Therefore:
-- When peer $a$ has high curiosity ($c_a = 0.9$), $v_i^{0.9} V_i^{0.1} \approx 1.3 \times 10^{-4}$.
-- When peer $a$ has low curiosity ($c_a = 0.1$), $v_i^{0.1} V_i^{0.9} \approx 0.37$ — nearly **3,000$\times$ larger**!
+Under canonical `"share"` + `"harvested"`, a typical harvest flow was $v_i(t) = 0.02 \times 0.0025 \approx 5 \times 10^{-5}$, whereas $V^{\text{unw}}_i(t) \sim O(1)$. A low-curiosity peer therefore contributed $v_i^{0.1} V_i^{0.9} \approx 0.37$, while a high-curiosity peer contributed about $1.3 \times 10^{-4}$ — a **~3,000$\times$ distortion** in which the lowest-curiosity peers dominated the mean numerically.
 
-In a mixed or evolving population, the mean over peers $a \ne i$ is therefore dominated numerically by the **lowest-curiosity peers** in the community. This explains why `prestige_visibility` sits midway between `prestige` and `visibility` in Figure 3 of `paper_darwinian_v1.md` ($\bar{c}_{800} \approx 0.46$ on both terrains) and why its variance across seeds is wider ($\pm 0.10\text{–}0.12$): as soon as a seed drifts toward lower $c$, `prestige_visibility` weights pure proximity even more heavily, creating an internal positive feedback loop.
+**Resolution (ADR-0006 Module 2.3):** the canonical recognition flow normalizes the harvest by the population reference flow before applying the peer filter:
+$$\tilde{v}_i(t) = \frac{v_i(t)}{\bar{v}(t)}, \qquad \bar{v}(t) = h\,\bar{k}(t), \qquad r^{\text{perc}}_i(t) = \frac{1}{|S|-1} \sum_{a \ne i} \tilde{v}_i(t)^{\,c_a} \, V^{\text{unw}}_i(t)^{\,1 - c_a}.$$
+With $\tilde{v}_i \sim O(1)$, the peer-curiosity exponent acts on a scale-comparable quantity; multiplying all tile knowledge by a positive constant leaves $r^{\text{perc}}_i$ unchanged (`tests/test_prestige_generation.py` check 3). The old distortion is therefore removed by construction, not by reweighting the peer mean.
 
 ## 4.4 Catch 4: Asymmetric Perception Noise (`stay_bias`) Is Mildly Pro-Movement, Not Pure Inertia
 
@@ -394,3 +420,5 @@ The construct separation explains the sharp contrast between static and evolutio
 | Version | Date | Scope |
 | :--- | :--- | :--- |
 | 1.0 | 2026-12-14 | Initial expansive technical and causal catalogue of all tile-merit, perception, movement-reward, harvest-credit, prestige-stock, dyadic-utility, and Darwinian-fitness constructs; full code-vs-manuscript audit (5 catches) and referee-readiness checklist. |
+| 1.1 | 2026-12-14 | Initial alignment with proposed `ADR-0006` perceived tile merit symbols ($M^I_t$, $\hat{M}^I_{a,t}$, $V$, $T_{a,t}$, $M^P_{a,t}$) and linked TikZ diagrams. |
+| 1.2 | 2026-12-14 | Updated to `ADR-0006-main-construct-definitions.md` (`in development`): locked Module 1 to globalized-centroid visibility ($V_{a,t}, \Pi_{a,t}$) + two-stage Cobb--Douglas ($M^P_{a,t}, T_{a,t}$); moved legacy linear distance blend and local gravity/CES/linear/softmax alternatives to `UE-0006`. |

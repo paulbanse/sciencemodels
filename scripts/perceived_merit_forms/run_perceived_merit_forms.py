@@ -424,17 +424,11 @@ class PerceivedMeritModel(MyModel):
         agent.last_tile_knowledge = self.grid.properties["knowledge"].data[
             agent.pos]
         if self.credit_sharing == "equal_split":
-            if self.prestige_accrual == "harvested":
-                agent._pending_prestige = np.float64(
-                    knowledge_before * self.harvest)
-            else:
-                agent._pending_prestige = np.float64(
-                    agent.last_tile_knowledge)
+            agent._pending_prestige = np.float64(
+                knowledge_before * self.harvest)
             agent._pending_tile = agent.pos
-        elif self.prestige_accrual == "harvested":
-            agent.increase_prestige(knowledge_before * self.harvest)
         else:
-            agent.increase_prestige(agent.last_tile_knowledge)
+            agent.increase_prestige(knowledge_before * self.harvest)
 
     def step(self, endupdate=True):
         """Shuffle the cohort, let each scientist decide, then update."""
