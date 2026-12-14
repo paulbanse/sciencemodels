@@ -50,6 +50,10 @@ Generated files: do not edit them by hand. Each figure exists as PDF (for
 LaTeX) and PNG (preview). `figures/figures_manifest.json` records, per figure,
 the landscape, the runs and arms behind it, and its key numbers.
 
+The `figures/` folder is not committed (Paul, 2026-12-14; it is in
+`.gitignore`). It was deleted on that day; rebuild it from the stored runs
+with the plotting commands at the end of this file. No simulation is needed.
+
 All use 50 researchers, the 20 x 20 torus, Gaussian refill (sigma 5) and
 500 time steps (6.25 generations of 80 steps, i.e. 40 years), 40 runs per arm
 (Paul, 2026-12-09).
@@ -66,7 +70,7 @@ figures/
       fig3_harvest_with_reproduction
       fig4_curiosity_with_reproduction
       fig5_population_behaviours
-  new_peak/                           the same with new-peak refilling (IE-0009)
+  potential_landscape/                the same with potential-landscape refilling (ADR-0005 mode 5, IE-0009)
     fig1_curiosity_vs_harvest
     fig2_harvest_over_time
     reproduction/hills_vanishing/
@@ -101,10 +105,10 @@ landscape), and the stock is scaled to 1 as usual. Each run draws its own
 map. The richest tile holds about twice the mean, and the top 5% of tiles
 hold about 10% of the stock (with `mgstd5`, 12-18 times the mean and 43-60%).
 
-**New-peak refilling** (Paul, 2026-12-14, `AdmiralsLog/ideas/embraced/IE-0009-new-peak-refilling.md`;
-`ADR-0005` names this mode `potential_landscape`, the code still says `new_peak`).
-`figures/new_peak/` holds figures 1-5 again, with the Gaussian refill replaced
-by new-peak refilling, on the hill landscape, with selection on the vanishing
+**Potential-landscape refilling** (Paul, 2026-12-14, `AdmiralsLog/ideas/embraced/IE-0009-new-peak-refilling.md`,
+where it is called new-peak refilling; `ADR-0005` mode 5, `potential_landscape`).
+`figures/potential_landscape/` holds figures 1-5 again, with the Gaussian refill replaced
+by potential-landscape refilling, on the hill landscape, with selection on the vanishing
 stock (Paul's choices). How it works:
 - A hidden potential landscape, drawn with the same recipe as the initial
   one (two random hills) and scaled to the stock (1), sits under the visible
@@ -116,9 +120,14 @@ stock (Paul's choices). How it works:
   drawn.
 - The stock stays at 1, so the harvest is measured as before.
 
-Runs: `scripts/evolution/run_article_figures.py --refill new_peak` and
-`run_article_population.py --refill new_peak`, data in
-`data/article_figures_newpeak/`, model `scripts/evolution/newpeak_model.py`.
+Runs: `scripts/evolution/run_article_figures.py --refill potential_landscape` and
+`run_article_population.py --refill potential_landscape`, data in
+`data/article_figures_potential_landscape/`, model: the core mode
+(`sciencemodels/refill.py`) through `evolution_model.SelectionModel`. The
+stored runs were made under the name new_peak by
+`scripts/evolution/newpeak_model.py` (commit `043fa2b`, since retired) and
+renamed without rerunning (`rename_newpeak_to_potential_landscape.py`); the
+core mode reproduces them exactly (`check_adr0005_equivalence.py`).
 
 **Vanishing stock** (Paul, 2026-12-10). Each step, a researcher's
 `prestige_visibility_vanishing` stock decays by the ADR-0003 retention factor

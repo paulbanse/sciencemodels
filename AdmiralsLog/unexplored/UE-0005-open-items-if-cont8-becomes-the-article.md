@@ -63,10 +63,22 @@ main goal moves to the `CONT8` storyline.
 9. **Two parallel lines (added 2026-12-14, after the merge of
    `origin/jokoexplore`).** The `CONT8` question now has two independent
    implementations:
-   - Jakob's `scripts/darwinian_curiosity/`: no refill, $N = 20$;
-     manuscript `drafts/paper_darwinian_v1.md`.
+   - Jakob's `scripts/darwinian_curiosity/`: no refill in v1 and v3, one
+     paradigm shock at $t = 400$ in v2 (`paper_darwinian_v1` §4.3; corrected
+     2026-12-14, first written as "no refill"), $N = 20$; manuscript
+     `drafts/paper_darwinian_v1.md`.
    - Paul's `scripts/evolution/`: Gaussian or new-peak refill, $N = 50$;
      manuscript `drafts/article_latex_files/`.
+
+   *Update, 2026-12-14 (later):* the implementation question is partly
+   settled. Paul asked to integrate the two lines and to apply `ADR-0005`.
+   - The five refill modes are now in the core (`sciencemodels/refill.py`).
+   - `SelectionModel` reproduces `DarwinianModel` bit for bit once one
+     step-0 tie rule is aligned (`CONT8` §5).
+   - A first screen of refill, $N$ and landscape ran on this engine
+     (`output/reports/refill_screen_v1.md`).
+   - Still open: the refill mode to adopt, the manuscript, and the default
+     $N$ and mutation size.
 
    To be ruled jointly (`ADR-0004`):
    - one model implementation, or the two kept as cross-checks;

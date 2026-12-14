@@ -291,8 +291,10 @@ renewal, should rise.
 
 # Figures and where they are
 
-- **Article figures** are in `drafts/article_latex_files/figures/` (manifest
-  `figures_manifest.json`):
+- **Article figures** go to `drafts/article_latex_files/figures/` (manifest
+  `figures_manifest.json`). The folder is not committed; it was deleted on
+  2026-12-14, and `plot_article_figures.py` and `plot_article_figure5.py`
+  rebuild it from the data:
   - `fig1`, `fig2`;
   - `reproduction/<hills|noise>_<cumulative|vanishing>/fig3`–`fig5`.
 - **Candidate figures**, not yet in the article folder, are in
@@ -331,7 +333,9 @@ two things.
 - **Jakob's `darwinian_curiosity` line** (2026-12-12/13). Reports are in
   `output/reports/darwinian_*.md`, the manuscript is
   `drafts/paper_darwinian_v1.md`. It asks the same question with a
-  depletable landscape (no refill), $N = 20$ and mutation SD 0.02–0.05.
+  depletable landscape (no refill in v1 and v3; v2 adds one paradigm shock
+  at $t = 400$, `paper_darwinian_v1` §4.3), $N = 20$ and mutation SD
+  0.02–0.05.
 - **`ADR-0005`.** Its refill mode `potential_landscape` is the new-peak
   refilling of `IE-0009`.
 

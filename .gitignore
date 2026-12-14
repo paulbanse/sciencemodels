@@ -76,3 +76,8 @@ data/*/*
 !drafts/*.pdf
 !drafts/archive/*.pdf
 !output/reports/*.pdf
+
+# Article figures (Paul, 2026-12-14): regenerated from data/article_figures*
+# by scripts/evolution/plot_article_figures.py and plot_article_figure5.py;
+# not committed.
+drafts/article_latex_files/figures/

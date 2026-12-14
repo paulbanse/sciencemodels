@@ -8,9 +8,12 @@ status: embraced
 ---
 
 - **Status:** embraced (2026-12-14: adopted as mode 5, `potential_landscape`,
-  of `ADR-0005`, ruled by Jakob the same day; design ruled by Paul;
+  of `ADR-0005`, ruled by Jakob the same day; design ruled by Paul; first
   implemented in `scripts/evolution/newpeak_model.py` under the name
-  `new_peak`; first trial, article figures 1–5, run 2026-12-14)
+  `new_peak`; first trial, article figures 1–5, run 2026-12-14; the same day
+  moved into the core as `MyModel(refill_mode="potential_landscape")`,
+  `sciencemodels/refill.py`, which reproduces the stored runs exactly, and
+  the data renamed to `potential_landscape` without rerunning)
 - **Date:** 2026-12-14
 - **Spark:** Paul, 2026-12-14. Trials so far use the Gaussian refill
   ($\sigma = 5$), which spreads the initial hills into a flat landscape
@@ -119,7 +122,8 @@ The questions as put:
     cycle)` rebuilds any potential.
   - The drivers `run_article_figures.py` and `run_article_population.py`
     take `--refill new_peak`; outputs go to `data/article_figures_newpeak/`.
-  - The probe (`data/article_figures_newpeak/probe.json`, seed 0, 500
+  - The probe (`data/article_figures_newpeak/probe.json`, now
+    `data/article_figures_potential_landscape/probe.json`, seed 0, 500
     steps) passed:
     - stock error at most $8.9 \times 10^{-16}$;
     - refill equal to harvest;
@@ -128,13 +132,33 @@ The questions as put:
     - the same first potential in every arm;
     - deterministic;
     - a stored Gaussian-refill run reproduced exactly by the edited driver.
+- **Moved into the core (2026-12-14, Paul: "apply ADR 5", "make sure the
+  two codes do the same thing", "adapt the naming in the data"):**
+  - `sciencemodels/refill.py` holds the five `ADR-0005` modes. The loop of
+    mode 5 is the one of `NewPeakModel`, with the same float operations in
+    the same order and the same seed tag.
+  - `evolution_model.SelectionModel` runs the selection loop on core
+    `MyModel`. With `refill_mode="potential_landscape"` it reproduces the
+    stored runs of `NewPeakModel` bit for bit: 4 runs replayed, trajectories,
+    potential switches and refill totals. The rewritten driver reproduces 3
+    stored run files field for field (`scripts/evolution/check_adr0005_equivalence.py`,
+    `data/adr0005_checks/`).
+  - `NewPeakModel` was then retired; commit `043fa2b` has it.
+  - `scripts/evolution/rename_newpeak_to_potential_landscape.py` renamed the
+    data without rerunning. The folder is now
+    `data/article_figures_potential_landscape/`. The `refill` field of 560
+    run files and 120 population files, and both design files, now say
+    `potential_landscape`. No number changed, and the script checks this.
+  - The drivers take `--refill potential_landscape`.
 
 ## First trial: article figures 1–5 (2026-12-14)
 
 **Design.** Hills, $N = 50$, 500 steps, 40 seeds. Arms: homogeneous
 $c = 0, \dots, 1$, heterogeneous, lottery, and selection on the vanishing
-stock. Figures are in `drafts/article_latex_files/figures/new_peak/`; the
-numbers are in `data/article_figures_newpeak/analysis/comparison.json`.
+stock. The figures go to `drafts/article_latex_files/figures/potential_landscape/`;
+that folder is not committed and was deleted on 2026-12-14, and
+`plot_article_figures.py` rebuilds it from the data. The numbers are in
+`data/article_figures_potential_landscape/analysis/comparison.json`.
 Full account: `AdmiralsLog/logs/2026-12.md`, 2026-12-14 (second entry).
 
 **Harvest ceiling.** Over the last 80 steps, homogeneous populations with
@@ -164,12 +188,12 @@ run.
 
 ## Compliance with `ADR-0005` (checked 2026-12-14, after the merge)
 
-| `ADR-0005` rule | `newpeak_model.py` |
-| --- | --- |
-| Conversion, rollover and crossing-harvest split of mode 5 | identical |
-| Potential from the same landscape family, fresh seeded draw | yes; own generator per (`agent_seed`, cycle), which the ADR allows ("dedicated seeded sub-generator derived from `agent_seed`") |
-| Mode name `potential_landscape` | not yet: the code and the data folder say `new_peak` |
-| Probe: stock error $\le 10^{-12}$ per step | checked at every record (every 10 steps; worst $8.9 \times 10^{-16}$), not at every step |
-| Record `cumulative_harvest_flow` and windowed flow | yes |
-| Record `explored_percentage` and `Corr(prestige, ideal_merit)` | not in the article runs |
-| Refill in core `MyModel`, default `"off"` | no: a subclass in `scripts/evolution/`, nothing under `sciencemodels/` edited |
+| `ADR-0005` rule | `newpeak_model.py` (first build) | core `refill.py` (2026-12-14, later) |
+| --- | --- | --- |
+| Conversion, rollover and crossing-harvest split of mode 5 | identical | identical (bit for bit) |
+| Potential from the same landscape family, fresh seeded draw | yes; own generator per (`agent_seed`, cycle), which the ADR allows ("dedicated seeded sub-generator derived from `agent_seed`") | the same generator |
+| Mode name `potential_landscape` | no: the code and the data folder said `new_peak` | yes; the data renamed |
+| Probe: stock error $\le 10^{-12}$ per step | checked at every record (every 10 steps; worst $8.9 \times 10^{-16}$), not at every step | checked after every step (worst $1.1 \times 10^{-15}$); `run_refill_screen.py` checks every step of every run |
+| Record `cumulative_harvest_flow` and windowed flow | yes | yes |
+| Record `explored_percentage` and `Corr(prestige, ideal_merit)` | not in the article runs | yes (`SelectionModel` records) |
+| Refill in core `MyModel`, default `"off"` | no: a subclass in `scripts/evolution/` | yes; `off` stays bit-identical (`tests/test_smoke.py`) |

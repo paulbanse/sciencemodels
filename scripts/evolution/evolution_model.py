@@ -40,6 +40,25 @@ scientist, ``N`` stays constant.
 No file under ``sciencemodels/`` is edited.  With ``supervisor_rule="prestige"``,
 ``inherit_curiosity=False`` and ``refill_sigma=None`` the model reproduces
 ``GaussianRefillModel(refill_mode="off")`` and hence plain ``MyModel``.
+
+2026-12-14 (ADR-0005, Paul: integrate the two evolution lines and apply the
+canonical refill modes).  The selection loop (points 1 and 2, the turnover
+and the trajectory record) now lives, unchanged, in
+``CuriositySelectionMixin``, shared by:
+
+- ``EvolutionModel``: the mixin on the legacy ``GaussianRefillModel``; every
+  stored run is reproduced as before.
+- ``SelectionModel``: the mixin on plain ``MyModel``, whose ``refill_mode``
+  takes the five ``ADR-0005`` modes (``sciencemodels/refill.py``).  Its
+  ``gaussian_neighbour`` mode reproduces ``EvolutionModel(refill_sigma=s)``,
+  and its ``potential_landscape`` mode reproduces the runs of
+  ``newpeak_model.NewPeakModel`` (retired after the check; commit ``043fa2b``).
+  Both are checked bit for bit by ``scripts/evolution/check_adr0005_equivalence.py``.
+  Unlike the 2026-12-07 version, this step does edit ``sciencemodels/``
+  (the refill hooks in ``model.py`` and the new ``refill.py``; refill ``off``
+  stays bit-identical).
+  Each record also carries ``explored_percentage`` and
+  ``corr_prestige_ideal_merit`` (ADR-0005 measurement rule).
 """
 from __future__ import annotations
 
@@ -75,20 +94,16 @@ VANISHING_COPIES = {"prestige_visibility_vanishing": "prestige_visibility"}
 HIST_BINS = np.linspace(0.0, 1.0, 11)  # ten curiosity bins for the trajectory
 
 
-class EvolutionModel(GaussianRefillModel):
-    """``GaussianRefillModel`` plus heritable curiosity and a fitness roulette."""
+class CuriositySelectionMixin:
+    """Heritable curiosity, the supervisor roulette, ``fixed_span`` turnover and the record.
 
-    def __init__(
-        self,
-        *,
-        supervisor_rule: str = "prestige",
-        inherit_curiosity: bool = False,
-        mutation_sd: float = 0.1,
-        refill_sigma: float | None = None,
-        fitness_prestige_stock: str = "prestige",
-        record_every: int = 1,
-        **kwargs,
-    ):
+    Shared, unchanged, by ``EvolutionModel`` and ``SelectionModel``.  The
+    concrete class calls ``_init_selection`` before ``super().__init__``.
+    """
+
+    def _init_selection(self, *, supervisor_rule: str, inherit_curiosity: bool,
+                        mutation_sd: float, fitness_prestige_stock: str,
+                        record_every: int, kwargs: dict) -> None:
         if supervisor_rule not in SUPERVISOR_RULES:
             raise ValueError(
                 f"supervisor_rule must be one of {SUPERVISOR_RULES}, "
@@ -101,11 +116,6 @@ class EvolutionModel(GaussianRefillModel):
             )
         if not np.isfinite(mutation_sd) or mutation_sd < 0.0:
             raise ValueError(f"mutation_sd must be finite and >= 0, got {mutation_sd!r}")
-        if refill_sigma is not None:
-            if not np.isfinite(refill_sigma) or refill_sigma <= 0.0:
-                raise ValueError(f"refill_sigma must be positive, got {refill_sigma!r}")
-            if kwargs.get("refill_mode", "off") != "off":
-                raise ValueError("refill_sigma replaces refill_mode; leave refill_mode 'off'")
         if not isinstance(record_every, int) or record_every < 1:
             raise ValueError(f"record_every must be a positive int, got {record_every!r}")
         customised = supervisor_rule != "prestige" or inherit_curiosity
@@ -113,45 +123,24 @@ class EvolutionModel(GaussianRefillModel):
             raise ValueError(
                 "the evolutionary entry rule is implemented for exit_mode='fixed_span' only"
             )
-
         # Set before super().__init__: MyModel.__init__ runs end_loop_update,
         # which already calls the entry rule below.
         self.supervisor_rule = supervisor_rule
         self.inherit_curiosity = bool(inherit_curiosity)
         self.mutation_sd = float(mutation_sd)
-        self.refill_sigma = None if refill_sigma is None else float(refill_sigma)
         self.fitness_prestige_stock = fitness_prestige_stock
         # Maintained only when selection uses one of them: other arms are untouched.
         self._vanishing_copies = ({fitness_prestige_stock: VANISHING_COPIES[fitness_prestige_stock]}
                                   if fitness_prestige_stock in VANISHING_COPIES else {})
         self.record_every = record_every
+        # What an all-zero weight vector draws (the entry rule's step-0 spawn,
+        # when every stock is still zero): "uniform" over the roster (this
+        # module's rule, behind every stored run) or "first", the first roster
+        # agent, as MyModel's own roulette and DarwinianModel do.
+        self.zero_weight_pick = "uniform"
         self.births: list[tuple] = []
         self.trajectory: list[dict] = []
         self._flow_at_last_record = 0.0
-        kwargs.setdefault("refill_mode", "off")
-        super().__init__(**kwargs)
-
-        if self.refill_sigma is not None:
-            self.sigma = self.refill_sigma
-            self._gaussian_cdf = np.cumsum(self._torus_gaussian_probs(self.refill_sigma))
-
-    # ------------------------------------------------------------ refill
-    def farm(self, pos, agent=None):
-        """Harvest; with ``refill_sigma`` move the removed flow to a Gaussian target.
-
-        Mirrors ``GaussianRefillModel.farm``'s Gaussian branch step for step
-        (same accounting, same single RNG draw after the harvest).
-        """
-        if self.refill_sigma is None:
-            return super().farm(pos, agent)
-        knowledge = self.grid.properties["knowledge"].data
-        before = np.float64(knowledge[pos])
-        super().farm(pos, agent)  # refill_mode "off": flow accounting only
-        removed = before - np.float64(knowledge[pos])
-        if removed > 0.0:
-            target = self._draw_gaussian_target(pos)
-            knowledge[target] += removed
-            self.cumulative_refill_added += removed
 
     # ------------------------------------------------------- entry rule
     def _update_vanishing_copies(self) -> None:
@@ -169,19 +158,24 @@ class EvolutionModel(GaussianRefillModel):
         ones = np.ones(n, dtype=np.float64)
         if self.supervisor_rule == "uniform":
             return ones
+        if self.zero_weight_pick == "first":
+            fallback = np.zeros(n, dtype=np.float64)
+            fallback[0] = 1.0  # one draw, as before; it lands on roster[0]
+        else:
+            fallback = ones
         if self.supervisor_rule == "visibility":
             visibility = np.fromiter(
                 (float(a.visibility) for a in roster), dtype=np.float64, count=n
             )
             if not np.all(np.isfinite(visibility)) or visibility.sum() <= 0.0:
-                return ones
+                return fallback
             return visibility / visibility.mean()
         prestige = np.fromiter(
             (getattr(a, self.fitness_prestige_stock) for a in roster),
             dtype=np.float64, count=n,
         )
         if self.supervisor_rule == "prestige":
-            return prestige if prestige.sum() > 0.0 else ones
+            return prestige if prestige.sum() > 0.0 else fallback
         visibility = np.fromiter(
             (float(a.visibility) for a in roster), dtype=np.float64, count=n
         )
@@ -189,7 +183,7 @@ class EvolutionModel(GaussianRefillModel):
         v_norm = visibility / visibility.mean() if visibility.mean() > 0.0 else ones
         weights = p_norm * v_norm
         if not np.all(np.isfinite(weights)) or weights.sum() <= 0.0:
-            return ones
+            return fallback
         return weights
 
     def _MyModel__generate_new_agents(self):  # overrides MyModel.__generate_new_agents
@@ -276,3 +270,113 @@ class EvolutionModel(GaussianRefillModel):
             row[f"h{i}"] = int(count)
         self._flow_at_last_record = flow
         self.trajectory.append(row)
+
+
+class EvolutionModel(CuriositySelectionMixin, GaussianRefillModel):
+    """The selection loop on the legacy ``GaussianRefillModel`` (stored runs)."""
+
+    def __init__(
+        self,
+        *,
+        supervisor_rule: str = "prestige",
+        inherit_curiosity: bool = False,
+        mutation_sd: float = 0.1,
+        refill_sigma: float | None = None,
+        fitness_prestige_stock: str = "prestige",
+        record_every: int = 1,
+        **kwargs,
+    ):
+        if refill_sigma is not None:
+            if not np.isfinite(refill_sigma) or refill_sigma <= 0.0:
+                raise ValueError(f"refill_sigma must be positive, got {refill_sigma!r}")
+            if kwargs.get("refill_mode", "off") != "off":
+                raise ValueError("refill_sigma replaces refill_mode; leave refill_mode 'off'")
+        self._init_selection(supervisor_rule=supervisor_rule, inherit_curiosity=inherit_curiosity,
+                             mutation_sd=mutation_sd, fitness_prestige_stock=fitness_prestige_stock,
+                             record_every=record_every, kwargs=kwargs)
+        self.refill_sigma = None if refill_sigma is None else float(refill_sigma)
+        kwargs.setdefault("refill_mode", "off")
+        super().__init__(**kwargs)
+
+        if self.refill_sigma is not None:
+            self.sigma = self.refill_sigma
+            self._gaussian_cdf = np.cumsum(self._torus_gaussian_probs(self.refill_sigma))
+
+    # ------------------------------------------------------------ refill
+    def farm(self, pos, agent=None):
+        """Harvest; with ``refill_sigma`` move the removed flow to a Gaussian target.
+
+        Mirrors ``GaussianRefillModel.farm``'s Gaussian branch step for step
+        (same accounting, same single RNG draw after the harvest).
+        """
+        if self.refill_sigma is None:
+            return super().farm(pos, agent)
+        knowledge = self.grid.properties["knowledge"].data
+        before = np.float64(knowledge[pos])
+        super().farm(pos, agent)  # refill_mode "off": flow accounting only
+        removed = before - np.float64(knowledge[pos])
+        if removed > 0.0:
+            target = self._draw_gaussian_target(pos)
+            knowledge[target] += removed
+            self.cumulative_refill_added += removed
+
+
+
+
+class SelectionModel(CuriositySelectionMixin, MyModel):
+    """The selection loop on plain ``MyModel`` with the ``ADR-0005`` refill modes.
+
+    ``refill_mode``, ``refill_n_cells``, ``refill_sigma``, ``refill_period``,
+    ``refill_peak_sigma`` and ``refill_peak_placement`` go to ``MyModel``.
+
+    ``zero_weight_pick="first"`` makes the step-0 spawn draw the first roster
+    agent, as ``MyModel`` and ``DarwinianModel`` do.  With it, ``refill_mode="off"``,
+    ``supervisor_rule="prestige"`` and ``fitness_prestige_stock=F`` (a stock of
+    the model's own) reproduce ``DarwinianModel(fitness=F, alpha=1, p_reloc=0,
+    epsilon_junior=None, r_spawn="exact")`` bit for bit
+    (``check_adr0005_equivalence.py``).
+    """
+
+    def __init__(
+        self,
+        *,
+        supervisor_rule: str = "prestige",
+        inherit_curiosity: bool = False,
+        mutation_sd: float = 0.1,
+        fitness_prestige_stock: str = "prestige",
+        record_every: int = 1,
+        zero_weight_pick: str = "uniform",
+        **kwargs,
+    ):
+        self._init_selection(supervisor_rule=supervisor_rule, inherit_curiosity=inherit_curiosity,
+                             mutation_sd=mutation_sd, fitness_prestige_stock=fitness_prestige_stock,
+                             record_every=record_every, kwargs=kwargs)
+        if zero_weight_pick not in ("uniform", "first"):
+            raise ValueError(f"zero_weight_pick must be 'uniform' or 'first', got {zero_weight_pick!r}")
+        self.zero_weight_pick = zero_weight_pick
+        super().__init__(**kwargs)
+
+    @property
+    def cumulative_harvest_flow(self) -> np.float64:
+        return self._refill_engine.harvested
+
+    @property
+    def cumulative_refill_added(self) -> np.float64:
+        return self._refill_engine.added
+
+    @property
+    def refill_events(self) -> list[tuple]:
+        return self._refill_engine.events
+
+    def step(self, endupdate=True):
+        n = len(self.trajectory)
+        super().step(endupdate=endupdate)
+        if len(self.trajectory) > n:
+            row = self.trajectory[-1]
+            row["explored_percentage"] = float(self.explored_percentage)
+            row["corr_prestige_ideal_merit"] = float(
+                self.datacollector.model_vars["Corr_prestige_ideal_merit"][-1])
+            eng = self._refill_engine
+            if eng.mode == "potential_landscape":
+                row["potential_cycle"] = int(eng.potential_cycle)
+                row["potential_left"] = float(eng.potential_left)

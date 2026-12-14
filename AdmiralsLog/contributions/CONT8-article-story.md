@@ -82,8 +82,9 @@ neither line saw the other.*
   `AdmiralsLog/ideas/embraced/IE-0009-new-peak-refilling.md`, and
   `AdmiralsLog/logs/2026-12.md` (2026-12-07 to 2026-12-14).
 - **Figures:** `drafts/article_latex_files/figures/` (`fig1`–`fig5` and
-  `new_peak/`; ignored by git) and `data/article_founder_ranges/figures/`
-  (tracked).
+  `potential_landscape/`; not committed, deleted on 2026-12-14, rebuilt from
+  the data by `plot_article_figures.py` and `plot_article_figure5.py`) and
+  `data/article_founder_ranges/figures/` (tracked).
 
 **Design.** `EvolutionModel` sits on the refill round's
 `GaussianRefillModel`, built to Paul's rulings in `P-0012`.
@@ -120,7 +121,7 @@ neither line saw the other.*
 5. **Mutation size (founders in 0–0.3).**
    - Below an SD of 0.02–0.05 the population behaves like a homogeneous one.
    - At SD 0.15–0.2 the harvest rises to 0.166 (lottery 0.186).
-6. **New-peak refilling.**
+6. **New-peak refilling** (`ADR-0005` mode 5, `potential_landscape`).
    - The harvest ceiling rises to 0.35 per generation.
    - Curiosity under selection is unchanged (0.266).
    - Selection still costs $15\% \pm 8\%$ of the lottery's harvest.
@@ -129,8 +130,8 @@ neither line saw the other.*
 
 | | `darwinian_curiosity` (Jakob, 2026-12-12/13) | `evolution` (Paul, 2026-12-07/14) |
 | --- | --- | --- |
-| Model | `DarwinianModel(MyModel)`, `scripts/darwinian_curiosity/` | `EvolutionModel(GaussianRefillModel)`, `scripts/evolution/` |
-| Landscape renewal | none: depletable landscape over 800 steps | Gaussian refill $\sigma = 5$; new-peak refilling |
+| Model | `DarwinianModel(MyModel)`, `scripts/darwinian_curiosity/` | `EvolutionModel(GaussianRefillModel)`, `scripts/evolution/`; since 2026-12-14 also `SelectionModel(MyModel)` with the `ADR-0005` modes |
+| Landscape renewal | v1 and v3: none, depletable landscape over 800 steps; v2 (`paper_darwinian_v1` §4.3): one paradigm shock at $t = 400$, a torus Gaussian peak ($\sigma = 3$) adding 0.5 to the stock at the tile farthest from every researcher (not stock-conserving; the forerunner of `ADR-0005` `periodic_peak`) | Gaussian refill $\sigma = 5$; new-peak refilling (`potential_landscape`) |
 | $N$ | 20 (check at 50) | 50 (20, 40, 80 in `evolution_v2`) |
 | Mutation SD | 0.02 and 0.05 (0.15 tested) | 0.1 (0–0.2 swept) |
 | `prestige_visibility` fitness | barely drifts: 0.46 at 10 generations ($N = 20$) | drifts: 0.19 at 10 generations ($N = 50$); 0.43 at 6.25 generations for $N = 20$ |
@@ -150,3 +151,17 @@ They differ on two points, `prestige_visibility` fitness and noisier PhDs.
 On each, the two lines differ in landscape renewal, $N$, mutation size and
 founders at once, so neither difference is a contradiction yet. Settling
 them takes one matched pair of runs.
+
+*Correction, 2026-12-14 (later):* the row "Landscape renewal" first said
+"none" for the `darwinian_curiosity` line. That holds for v1 and v3 only;
+v2 adds the one-shot paradigm shock of `paper_darwinian_v1` §4.3.
+
+**One model (checked 2026-12-14).** With one tie rule aligned (which
+researcher an all-zero weight vector draws at step 0), `SelectionModel` with
+no refill reproduces Jakob's `DarwinianModel` bit for bit. The check covers
+`prestige_visibility` fitness, $N = 20$, both of his landscapes, mutation SD
+0.05 and 0.1: 24 runs of 800 steps, compared on curiosities and knowledge
+map after every step (`scripts/evolution/check_adr0005_equivalence.py`).
+The two lines therefore differ only in their settings, not in their code.
+The refill screen (`output/reports/refill_screen_v1.md`) varies refill, $N$
+and landscape on this common engine.

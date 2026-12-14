@@ -10,7 +10,7 @@ project: "sciencemodels"
 - **Date:** 2026-12-14
 - **Supersedes:** legacy non-conserving `occupied` / `frontier` refill contrast for new refill experiments (archived in `interventions_v1/v2` and `refill_gaussian_v1/v2`)
 - **Related:** `IDEA.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/ideas/IE-0006-endless-epistemic-space.md`, `output/reports/refill_gaussian_v1.md`, `output/reports/refill_gaussian_v2.md`, `output/reports/darwinian_v2_paradigm_shock.md`
-- **Spawned:** unified stock-conserving refill implementation & comparison sweep (to be scoped)
+- **Spawned:** unified stock-conserving refill implementation & comparison sweep (to be scoped); 2026-12-14: the five modes in core `MyModel` (`sciencemodels/refill.py`, `refill_mode`, default `"off"`), checked by `scripts/evolution/check_adr0005_equivalence.py`; first comparison sweep `scripts/evolution/run_refill_screen.py` (`output/reports/refill_screen_v1.md`)
 
 ## Context
 

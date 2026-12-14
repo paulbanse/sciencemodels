@@ -37,12 +37,16 @@ noise landscape of ``run_article_figures.py --landscape noise`` and writes to
 ``data/article_figures_noise/population/`` (compared with
 ``data/article_figures_noise/runs``).  ``--stop`` stops either driver.
 
-``--refill new_peak`` (Paul, 2026-12-14, ``IE-0009``) records ``lottery``,
-``hetero`` and ``pvis_van`` of ``run_article_figures.py --refill new_peak``
-(``newpeak_model.NewPeakModel``) under ``data/article_figures_newpeak/population/``;
-the run metadata also carries ``potential_switches`` (step, cycle, cumulative
-harvest).  The potentials themselves are not stored: ``newpeak_model.draw_potential``
-rebuilds any of them from (seed, cycle).
+``--refill potential_landscape`` (Paul, 2026-12-14, ``IE-0009``, called new_peak
+there; ``ADR-0005`` mode 5) records ``lottery``, ``hetero`` and ``pvis_van`` of
+``run_article_figures.py --refill potential_landscape`` (core mode through
+``evolution_model.SelectionModel``) under
+``data/article_figures_potential_landscape/population/``; the run metadata also
+carries ``potential_switches`` (step, cycle, cumulative harvest).  The
+potentials themselves are not stored: ``sciencemodels.refill.draw_potential``
+rebuilds any of them from (seed, cycle).  The stored population runs were made
+by ``newpeak_model.NewPeakModel`` and renamed without rerunning
+(``rename_newpeak_to_potential_landscape.py``).
 """
 from __future__ import annotations
 
@@ -74,8 +78,7 @@ from joblib import Parallel, delayed  # noqa: E402
 
 import run_article_figures as A  # noqa: E402  read-only reuse (arms, world, process helpers)
 import run_evolution_v1 as V1  # noqa: E402
-from evolution_model import EvolutionModel  # noqa: E402
-from newpeak_model import NewPeakModel  # noqa: E402
+from evolution_model import EvolutionModel, SelectionModel  # noqa: E402
 
 OUT = A.OUT / "population"
 PID_FILE = OUT / "driver.pid"
@@ -108,14 +111,14 @@ def snapshot(model, rows: list) -> None:
 
 
 def run_one(arm: dict, seed: int):
-    landscape = A.variant_of(arm)  # OUT_DIRS key: landscape, plus _newpeak under new-peak refilling
-    new_peak = arm.get("refill") == "new_peak"
+    landscape = A.variant_of(arm)  # OUT_DIRS key: landscape, plus _potential_landscape under that refill
+    potential = arm.get("refill") == A.POTENTIAL
     agents_path, extra_path = paths(arm["arm"], seed, landscape)
     if agents_path.is_file():
         return "skip", arm["arm"], seed, None
     try:
         t0 = time.time()
-        model = (NewPeakModel if new_peak else EvolutionModel)(**A.params_for(arm, seed, A.STEPS))
+        model = (SelectionModel if potential else EvolutionModel)(**A.params_for(arm, seed, A.STEPS))
         rows: list = []
         grids, grid_steps = [model.grid.properties["knowledge"].data.copy()], [0]
         snapshot(model, rows)
@@ -134,9 +137,9 @@ def run_one(arm: dict, seed: int):
                           for k in A.TRAJ_KEYS)
         meta = {"arm": arm["arm"], "seed": seed, "landscape": arm.get("landscape", "mgstd5"), "steps": A.STEPS, "every": EVERY,
                 "matches_sweep": matches, "wall_s": round(time.time() - t0, 1)}
-        if new_peak:
-            meta["refill"] = "new_peak"
-            meta["potential_switches"] = [list(x) for x in model.potential_switches]
+        if potential:
+            meta["refill"] = A.POTENTIAL
+            meta["potential_switches"] = [list(x) for x in model.refill_events]
         births = np.array([b[:5] for b in model.births], dtype=np.float64).reshape(-1, 5)
         agents_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = extra_path.with_name(extra_path.name + ".tmp.npz")
@@ -170,11 +173,11 @@ def main() -> int:
     ap.add_argument("--n-jobs", type=int, default=12)
     ap.add_argument("--cpus", type=int, default=12)
     ap.add_argument("--landscape", choices=("mgstd5", "noise"), default="mgstd5")
-    ap.add_argument("--refill", choices=("gaussian", "new_peak"), default="gaussian")
+    ap.add_argument("--refill", choices=("gaussian", A.POTENTIAL), default="gaussian")
     args = ap.parse_args()
     if args.stop:
         return stop()
-    variant = args.landscape + ("_newpeak" if args.refill == "new_peak" else "")
+    variant = args.landscape + (f"_{A.POTENTIAL}" if args.refill == A.POTENTIAL else "")
     out = POP_DIRS[variant]
     arms = {a["arm"]: a for a in A.arm_list(args.landscape, args.refill)}
     arm_names = tuple(n for n in ARMS if n in arms)
@@ -202,13 +205,14 @@ def main() -> int:
     sources = {p.name: V1._sha(p) for p in (
         SCRIPT_DIR / "run_article_population.py", SCRIPT_DIR / "run_article_figures.py",
         SCRIPT_DIR / "run_evolution_v2.py", SCRIPT_DIR / "evolution_model.py",
-        SCRIPT_DIR / "newpeak_model.py",
-        REPO / "sciencemodels" / "model.py", REPO / "sciencemodels" / "agents.py")}
+        REPO / "sciencemodels" / "model.py", REPO / "sciencemodels" / "refill.py",
+        REPO / "sciencemodels" / "agents.py")}
     if not design.is_file():
         design.write_text(json.dumps({
             "schema": "article_population_v1", "landscape": args.landscape, "arms": list(arm_names),
-            **({"refill": "new_peak (IE-0009, newpeak_model.NewPeakModel)"}
-               if args.refill == "new_peak" else {}),
+            **({"refill": "potential_landscape (ADR-0005 mode 5; IE-0009 new_peak), "
+                          "evolution_model.SelectionModel(refill_mode='potential_landscape')"}
+               if args.refill == A.POTENTIAL else {}),
             "seeds": A.SEEDS,
             "steps": A.STEPS, "every": EVERY, "grid_every": GRID_EVERY, "columns": list(COLUMNS),
             "world": "run_article_figures.arm_list + run_article_figures.params_for",

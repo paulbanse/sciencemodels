@@ -21,6 +21,7 @@ from mesa.space import Coordinate, PropertyLayer
 from numpy.random import Generator
 
 from . import io, metrics, viz
+from .refill import RefillEngine
 from .agents import (
     AGE_AT_ENTRY,
     AGE_AT_RETIREMENT,
@@ -189,8 +190,18 @@ class MyModel(mesa.Model):
         closeness_mode: str = "grid",
         dyadic_visibility_stock: str = "prestige_visibility",
         dyadic_move_pull: float = 0.0,
+        refill_mode: str = "off",
+        refill_n_cells: int = 1,
+        refill_sigma: float | None = None,
+        refill_period: int = 100,
+        refill_peak_sigma: float = 3.0,
+        refill_peak_placement: str = "maximin",
     ):
-        """parameters :  number of agents, number of connections, curiosity, noise intensity, harvest,  size, initCellfunc"""
+        """parameters :  number of agents, number of connections, curiosity, noise intensity, harvest,  size, initCellfunc
+
+        ``refill_*`` (ADR-0005): canonical stock-conserving refill modes, see
+        ``sciencemodels/refill.py``; the default ``"off"`` leaves the model
+        unchanged."""
         super().__init__(seed=agent_seed)
 
         self.generation_params = generation_params | {
@@ -342,6 +353,12 @@ class MyModel(mesa.Model):
         self.harvested_25_step = self._default_steps_thresholds
 
         self._init_grid(cell_init_function)
+        # ADR-0005 refill: built right after the grid (it reads the initial
+        # stock) and before anything can harvest or end a step.
+        self._refill_engine = RefillEngine(
+            self, refill_mode, n_cells=refill_n_cells, sigma=refill_sigma,
+            period=refill_period, peak_sigma=refill_peak_sigma,
+            placement=refill_peak_placement, cell_init_function=cell_init_function)
         self._init_agents(agent_generation_function)
 
         if not (
@@ -473,6 +490,9 @@ class MyModel(mesa.Model):
         self.grid.properties["knowledge"].data[pos] = (
             knowledge_before * (1 - self.harvest)
         )
+        # ADR-0005: flow accounting and, unless "off", the refill of this harvest
+        self._refill_engine.on_harvest(
+            pos, knowledge_before - self.grid.properties["knowledge"].data[pos])
         if agent is not None and self.closeness_mode == "profile_overlap":
             # Path B Q2: per-agent flow-weighted harvest profile, consumed
             # by the profile_overlap closeness mode only
@@ -696,6 +716,7 @@ class MyModel(mesa.Model):
         if self.dyadic_mode != "off":
             metrics.dyadic_step(self)
         self._generate_new_questions()
+        self._refill_engine.on_step_end()  # ADR-0005 step-level refills (no-op when "off")
 
         self.explored_percentage = np.sum(self.grid.properties["explored"].data) / (
             self.size**2

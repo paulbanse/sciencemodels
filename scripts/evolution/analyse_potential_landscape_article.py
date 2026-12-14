@@ -1,8 +1,10 @@
-"""New-peak refilling against the Gaussian refill, article arms (``IE-0009``).
+"""Potential-landscape refilling against the Gaussian refill, article arms
+(``ADR-0005`` mode 5; ``IE-0009``, where it was called new_peak).
 
 Reads the stored runs only:
 - ``data/article_figures/runs`` (Gaussian refill, hills);
-- ``data/article_figures_newpeak/runs`` (new-peak refilling, hills).
+- ``data/article_figures_potential_landscape/runs`` (potential-landscape refilling, hills;
+  ``data/article_figures_newpeak`` until the 2026-12-14 rename).
 
 Same world, arms and seeds in both. For every arm in both folders, a mean
 over 40 runs of:
@@ -18,10 +20,11 @@ The two refills are also compared on:
 - the diversity gap: the heterogeneous population against the homogeneous
   ones.
 
-For the new-peak runs, it also reports how many potentials were drawn and
+For the potential-landscape runs, it also reports how many potentials were drawn and
 when.
 
-Output: ``data/article_figures_newpeak/analysis/comparison.json``.
+Output: ``data/article_figures_potential_landscape/analysis/comparison.json``
+(results keyed ``gaussian`` and ``potential_landscape``).
 """
 from __future__ import annotations
 
@@ -32,8 +35,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 DIRS = {"gaussian": REPO / "data" / "article_figures" / "runs",
-        "new_peak": REPO / "data" / "article_figures_newpeak" / "runs"}
-OUT = REPO / "data" / "article_figures_newpeak" / "analysis" / "comparison.json"
+        "potential_landscape": REPO / "data" / "article_figures_potential_landscape" / "runs"}
+OUT = REPO / "data" / "article_figures_potential_landscape" / "analysis" / "comparison.json"
 GEN, RECORD, STEPS, N = 80, 10, 500, 50
 ARMS = [f"homog_c{k:02d}" for k in range(11)] + ["hetero", "lottery", "pvis_van"]
 
@@ -86,7 +89,7 @@ def main() -> int:
             rows[(refill, arm)] = pr
             keys = [k for k in next(iter(pr.values())) if k != "switch_steps"]
             entry = {"runs": len(pr), **{k: ci(np.array([v[k] for v in pr.values()], float)) for k in keys}}
-            if refill == "new_peak":
+            if refill == "potential_landscape":
                 steps = [v["switch_steps"] for v in pr.values()]
                 for i in range(max(len(s) for s in steps)):
                     at = [s[i] for s in steps if len(s) > i]

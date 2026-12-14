@@ -66,8 +66,10 @@ to 1.  Everything else is unchanged.  Only the arms ``hetero``, ``lottery``,
 ``data/article_figures_noise/`` with the same layout.  ``--stop`` stops the
 driver of either landscape.
 
-New-peak refilling (Paul, 2026-12-14, ``IE-0009``).  ``--refill new_peak``
-replaces the Gaussian refill by ``newpeak_model.NewPeakModel``: each harvest
+Potential-landscape refilling (Paul, 2026-12-14, ``IE-0009``, called new_peak
+there; ``ADR-0005`` mode 5).  ``--refill potential_landscape`` replaces the
+Gaussian refill by the core mode, run through
+``evolution_model.SelectionModel(refill_mode="potential_landscape")``: each harvest
 is spread back over every tile in proportion to a hidden potential landscape
 of total 1, and once a full stock has been harvested since that potential was
 drawn, a new one is drawn with the same recipe as the initial landscape
@@ -75,11 +77,16 @@ drawn, a new one is drawn with the same recipe as the initial landscape
 same potentials).  Rulings: spread over all tiles; fresh draws; repeat figures
 1-5; selection on the vanishing stock.  Arms: ``homog_c00`` ... ``homog_c10``,
 ``hetero``, ``lottery``, ``pvis_van`` (each arm dict carries
-``refill: new_peak``).  Outputs in ``data/article_figures_newpeak/`` (hills;
-``--landscape noise`` would use ``data/article_figures_noise_newpeak/``), same
-layout; ``--probe --refill new_peak`` writes that folder's ``probe.json``
+``refill: potential_landscape``).  Outputs in
+``data/article_figures_potential_landscape/`` (hills; ``--landscape noise``
+would use ``data/article_figures_noise_potential_landscape/``), same layout;
+``--probe --refill potential_landscape`` writes that folder's ``probe.json``
 (stock conservation, cycle accounting, paired potentials, determinism, and a
-Gaussian-refill run of the edited driver against its stored file).
+Gaussian-refill run of the edited driver against its stored file).  The
+stored runs were made on 2026-12-14 by ``newpeak_model.NewPeakModel`` under
+the name new_peak, and renamed without rerunning
+(``rename_newpeak_to_potential_landscape.py``); the core mode reproduces them
+exactly (``check_adr0005_equivalence.py``).
 """
 from __future__ import annotations
 
@@ -110,31 +117,36 @@ from joblib import Parallel, delayed  # noqa: E402
 
 import run_evolution_v1 as V1  # noqa: E402
 import run_evolution_v2 as V2  # noqa: E402  read-only reuse
-from evolution_model import EvolutionModel  # noqa: E402
-from newpeak_model import NewPeakModel, draw_potential  # noqa: E402
+from evolution_model import EvolutionModel, SelectionModel  # noqa: E402
 from sciencemodels import landscapes as L  # noqa: E402
 
 OUT = REPO / "data" / "article_figures"
 RUNS = OUT / "runs"
 PID_FILE = OUT / "driver.pid"
 OUT_DIRS = {"mgstd5": OUT, "noise": REPO / "data" / "article_figures_noise",
-            "mgstd5_newpeak": REPO / "data" / "article_figures_newpeak",
-            "noise_newpeak": REPO / "data" / "article_figures_noise_newpeak"}
+            "mgstd5_potential_landscape": REPO / "data" / "article_figures_potential_landscape",
+            "noise_potential_landscape": REPO / "data" / "article_figures_noise_potential_landscape"}
+POTENTIAL = "potential_landscape"  # ADR-0005 mode 5 (IE-0009 "new_peak")
+POTENTIAL_REFILL_TEXT = (
+    "potential_landscape (ADR-0005 mode 5; called new_peak in IE-0009 until 2026-12-14): each "
+    "harvest spread over all tiles in proportion to a hidden potential landscape of total 1; a "
+    "new potential, drawn with the initial landscape's recipe, each time a full stock has been "
+    "harvested since the last")
 NOISE_ARMS = ("hetero", "lottery", "pvis", "pvis_van")
 ARCHIVE_PVIS = REPO / "data" / "evolution_v2" / "n50_short" / "cells" / "evo_pvis_n50_traj.csv"
 N = 50
 STEPS = 500
 SEEDS = list(range(40))
 HOMOG_C = [round(0.1 * k, 1) for k in range(11)]
-NEWPEAK_TRAJ_KEYS = ("potential_cycle", "potential_left")
+POTENTIAL_TRAJ_KEYS = ("potential_cycle", "potential_left")
 TRAJ_KEYS = ("step", "n_agents", "mean_c", "sd_c", "share_c_below_0p3", "flow_window",
              "cumulative_flow", "largest_cluster", "occupied_tiles", "mean_visibility",
              "grid_stock")
 
 
 def variant_of(arm: dict) -> str:
-    """Key of ``OUT_DIRS`` for an arm: its landscape, plus ``_newpeak`` under new-peak refilling."""
-    return arm.get("landscape", "mgstd5") + ("_newpeak" if arm.get("refill") == "new_peak" else "")
+    """Key of ``OUT_DIRS`` for an arm: its landscape, plus ``_potential_landscape`` under that refill."""
+    return arm.get("landscape", "mgstd5") + (f"_{POTENTIAL}" if arm.get("refill") == POTENTIAL else "")
 
 
 def arm_list(landscape: str = "mgstd5", refill: str = "gaussian") -> list[dict]:
@@ -147,10 +159,10 @@ def arm_list(landscape: str = "mgstd5", refill: str = "gaussian") -> list[dict]:
     # ADR-0003 vanishing rule (5-year half-life), see evolution_model.VANISHING_COPIES.
     arms.append(V2._arm("pvis_van", N, "pvis_van", True, "uniform", supervisor_rule="prestige",
                         stock="prestige_visibility_vanishing"))
-    if refill == "new_peak":
+    if refill == POTENTIAL:
         # Paul, 2026-12-14: figures 1-5 again, selection on the vanishing stock only.
         keep = [a for a in arms if a["arm"] != "pvis"]
-        return [dict(a, refill="new_peak", **({} if landscape == "mgstd5" else {"landscape": landscape}))
+        return [dict(a, refill=POTENTIAL, **({} if landscape == "mgstd5" else {"landscape": landscape}))
                 for a in keep]
     if landscape == "mgstd5":
         return arms  # no landscape key: the arm dicts stay those of design.json
@@ -159,13 +171,15 @@ def arm_list(landscape: str = "mgstd5", refill: str = "gaussian") -> list[dict]:
 
 def params_for(arm: dict, seed: int, steps: int = STEPS) -> dict:
     """``run_evolution_v2.params_for``; a ``noise`` arm swaps the initial landscape,
-    a ``new_peak`` arm drops the Gaussian refill (``NewPeakModel`` refills instead)."""
+    a ``potential_landscape`` arm drops the Gaussian refill and sets the core
+    ``refill_mode`` (run with ``SelectionModel``)."""
     p = V2.params_for(arm, seed, steps)
     if arm.get("landscape", "mgstd5") == "noise":
         p["cell_init_function"] = L.randominit
         p["generation_params"] = {}
-    if arm.get("refill") == "new_peak":
+    if arm.get("refill") == POTENTIAL:
         p["refill_sigma"] = None
+        p["refill_mode"] = POTENTIAL
     return p
 
 
@@ -181,8 +195,8 @@ def _write_atomic(path: Path, payload: dict) -> None:
 
 
 def simulate(arm: dict, seed: int, steps: int = STEPS) -> dict:
-    new_peak = arm.get("refill") == "new_peak"
-    model = (NewPeakModel if new_peak else EvolutionModel)(**params_for(arm, seed, steps))
+    potential = arm.get("refill") == POTENTIAL
+    model = (SelectionModel if potential else EvolutionModel)(**params_for(arm, seed, steps))
     for _ in range(steps):
         model.step(True)
     out = {
@@ -191,11 +205,11 @@ def simulate(arm: dict, seed: int, steps: int = STEPS) -> dict:
         "n_agents_final": len(model._scientists), "n_births": len(model.births),
         "final_stock": float(np.sum(model.grid.properties["knowledge"].data)),
         "traj": {k: [r[k] for r in model.trajectory]
-                 for k in TRAJ_KEYS + (NEWPEAK_TRAJ_KEYS if new_peak else ())},
+                 for k in TRAJ_KEYS + (POTENTIAL_TRAJ_KEYS if potential else ())},
     }
-    if new_peak:
-        out["refill"] = "new_peak"
-        out["potential_switches"] = [list(s) for s in model.potential_switches]
+    if potential:
+        out["refill"] = POTENTIAL
+        out["potential_switches"] = [list(s) for s in model.refill_events]
         out["cumulative_refill_added"] = float(model.cumulative_refill_added)
     return out
 
@@ -251,9 +265,9 @@ def probe() -> dict:
     }
 
 
-def probe_new_peak(landscape: str = "mgstd5") -> dict:
-    """Checks before the new-peak sweep: seed 0 of ``pvis_van`` for 500 steps, and more."""
-    arms = {a["arm"]: a for a in arm_list(landscape, "new_peak")}
+def probe_potential_landscape(landscape: str = "mgstd5") -> dict:
+    """Checks before the potential-landscape sweep: seed 0 of ``pvis_van`` for 500 steps, and more."""
+    arms = {a["arm"]: a for a in arm_list(landscape, POTENTIAL)}
     t0 = time.time()
     sel = simulate(arms["pvis_van"], 0)
     wall = time.time() - t0
@@ -263,8 +277,8 @@ def probe_new_peak(landscape: str = "mgstd5") -> dict:
     # potential n >= 2 is drawn once n - 1 stocks have been harvested; the
     # harvest that crosses the line is counted whole, hence a small overshoot
     overshoot = [s[2] - (s[1] - 1) for s in switches[1:]]
-    built = {a: NewPeakModel(**params_for(arms[a], 0, 1)) for a in ("pvis_van", "lottery", "homog_c03")}
-    p1 = {a: m._potential for a, m in built.items()}
+    built = {a: SelectionModel(**params_for(arms[a], 0, 1)) for a in ("pvis_van", "lottery", "homog_c03")}
+    p1 = {a: m._refill_engine._potential for a, m in built.items()}
     init = built["pvis_van"].grid.properties["initial_knowledge"].data
     out = {
         "landscape": landscape,
@@ -373,12 +387,12 @@ def main() -> int:
     ap.add_argument("--n-jobs", type=int, default=12)
     ap.add_argument("--cpus", type=int, default=12)
     ap.add_argument("--landscape", choices=("mgstd5", "noise"), default="mgstd5")
-    ap.add_argument("--refill", choices=("gaussian", "new_peak"), default="gaussian")
+    ap.add_argument("--refill", choices=("gaussian", POTENTIAL), default="gaussian")
     args = ap.parse_args()
     if args.stop:
         return stop()
     landscape, refill = args.landscape, args.refill
-    variant = landscape + ("_newpeak" if refill == "new_peak" else "")
+    variant = landscape + (f"_{POTENTIAL}" if refill == POTENTIAL else "")
     out = OUT_DIRS[variant]
     pid_file = out / "driver.pid"
     out.mkdir(parents=True, exist_ok=True)
@@ -398,10 +412,10 @@ def main() -> int:
     cpus = sorted(os.sched_getaffinity(0))[: max(1, args.cpus)]
     os.sched_setaffinity(0, cpus)
 
-    if args.probe and refill == "new_peak":
-        res = probe_new_peak(landscape)
+    if args.probe and refill == POTENTIAL:
+        res = probe_potential_landscape(landscape)
         (out / "probe.json").write_text(json.dumps(res, indent=1))
-        log(f"PROBE (new_peak): {res}")
+        log(f"PROBE ({POTENTIAL}): {res}")
         return 0
     if args.probe:
         if landscape != "mgstd5":
@@ -423,20 +437,18 @@ def main() -> int:
         design.update(landscape="randominit (i.i.d. U(0, 1) per tile, share-normalised to 1)",
                       world="run_article_figures.params_for (run_evolution_v2.params_for "
                             "with cell_init_function=landscapes.randominit)")
-    if refill == "new_peak":
+    if refill == POTENTIAL:
         design.update(
             refill_sigma=None,
-            refill="new_peak (IE-0009): each harvest spread over all tiles in proportion to a hidden "
-                   "potential landscape of total 1; a new potential, drawn with the initial "
-                   "landscape's recipe, each time a full stock has been harvested since the last",
-            model="newpeak_model.NewPeakModel",
+            refill=POTENTIAL_REFILL_TEXT,
+            model="evolution_model.SelectionModel(refill_mode='potential_landscape')",
             world=design["world"] + " with refill_sigma=None")
     design_path = out / "design.json"
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     sources = {p.name: V1._sha(p) for p in (
         SCRIPT_DIR / "run_article_figures.py", SCRIPT_DIR / "run_evolution_v2.py",
-        SCRIPT_DIR / "evolution_model.py", SCRIPT_DIR / "newpeak_model.py",
-        REPO / "sciencemodels" / "model.py",
+        SCRIPT_DIR / "evolution_model.py",
+        REPO / "sciencemodels" / "model.py", REPO / "sciencemodels" / "refill.py",
         REPO / "sciencemodels" / "agents.py")}
     if design_path.is_file():
         # The world must be unchanged and every recorded arm identical; new

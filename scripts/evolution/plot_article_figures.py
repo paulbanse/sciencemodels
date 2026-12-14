@@ -18,12 +18,13 @@ Writes to ``drafts/article_latex_files/figures/``:
   - ``fig3_harvest_with_reproduction``: harvest over time, lottery vs selection.
   - ``fig4_curiosity_with_reproduction``: the same runs, mean curiosity over time.
 
-- ``new_peak/`` (Paul, 2026-12-14, ``IE-0009``): the same figures with
-  new-peak refilling in place of the Gaussian refill (runs of
-  ``run_article_figures.py --refill new_peak``, hills only, selection on the
-  vanishing stock): ``new_peak/fig1_curiosity_vs_harvest``,
-  ``new_peak/fig2_harvest_over_time``,
-  ``new_peak/reproduction/hills_vanishing/fig3``-``fig5``.
+- ``potential_landscape/`` (Paul, 2026-12-14, ``IE-0009``, called new_peak
+  there; ``ADR-0005`` mode 5): the same figures with potential-landscape
+  refilling in place of the Gaussian refill (runs of
+  ``run_article_figures.py --refill potential_landscape``, hills only,
+  selection on the vanishing stock): ``potential_landscape/fig1_curiosity_vs_harvest``,
+  ``potential_landscape/fig2_harvest_over_time``,
+  ``potential_landscape/reproduction/hills_vanishing/fig3``-``fig5``.
 
 - ``figures_manifest.json``: per figure, the landscape, runs and arms used,
   key numbers; units and smoothing.  Entries whose files are gone are dropped.
@@ -52,18 +53,19 @@ import numpy as np  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 RUNS = REPO / "data" / "article_figures" / "runs"
 RUNS_DIRS = {"mgstd5": RUNS, "noise": REPO / "data" / "article_figures_noise" / "runs",
-             "mgstd5_newpeak": REPO / "data" / "article_figures_newpeak" / "runs"}
+             "mgstd5_potential_landscape": REPO / "data" / "article_figures_potential_landscape" / "runs"}
 WORLDS = {
     "mgstd5": "N = 50, 20 x 20 torus, mgstd5 landscape (two von Mises hills), "
               "Gaussian refill sigma 5, 500 steps",
     "noise": "N = 50, 20 x 20 torus, noise landscape (randominit: i.i.d. U(0, 1) per tile, "
              "share-normalised), Gaussian refill sigma 5, 500 steps",
-    "mgstd5_newpeak": "N = 50, 20 x 20 torus, mgstd5 landscape (two von Mises hills), new-peak "
-                      "refill (IE-0009: each harvest spread over the tiles in proportion to a "
-                      "hidden potential landscape, a new one drawn each time a full stock has "
-                      "been harvested), 500 steps",
+    "mgstd5_potential_landscape": "N = 50, 20 x 20 torus, mgstd5 landscape (two von Mises hills), "
+                                  "potential_landscape refill (ADR-0005 mode 5, IE-0009: each "
+                                  "harvest spread over the tiles in proportion to a hidden "
+                                  "potential landscape, a new one drawn each time a full stock "
+                                  "has been harvested), 500 steps",
 }
-NEW_PEAK_DIR = "new_peak"
+POTENTIAL = "potential_landscape"  # ADR-0005 mode 5; world suffix and figure folder
 FIGDIR = REPO / "drafts" / "article_latex_files" / "figures"
 LANDSCAPE_DIR = {"mgstd5": "hills", "noise": "noise"}
 SELECTIONS = {
@@ -93,13 +95,13 @@ TIME_LABEL = "Time (generations of 40 years)"
 
 
 def prefix_of(world: str) -> str:
-    """Folder of a world's figures relative to ``FIGDIR``: '' (Gaussian refill) or 'new_peak/'."""
-    return f"{NEW_PEAK_DIR}/" if world.endswith("_newpeak") else ""
+    """Folder of a world's figures relative to ``FIGDIR``: '' (Gaussian refill) or 'potential_landscape/'."""
+    return f"{POTENTIAL}/" if world.endswith(f"_{POTENTIAL}") else ""
 
 
 def variant_name(landscape: str, stock: str) -> str:
     """Folder of one variant of figures 3-5, relative to ``FIGDIR``."""
-    base = landscape.removesuffix("_newpeak")
+    base = landscape.removesuffix(f"_{POTENTIAL}")
     return f"{prefix_of(landscape)}reproduction/{LANDSCAPE_DIR[base]}_{stock}"
 
 
@@ -262,7 +264,7 @@ def main() -> int:
     FIGDIR.mkdir(parents=True, exist_ok=True)
     entries: dict = {}
     figures_1_2(entries)
-    figures_1_2(entries, "mgstd5_newpeak")
+    figures_1_2(entries, f"mgstd5_{POTENTIAL}")
     for landscape in RUNS_DIRS:
         for stock in SELECTIONS:
             figures_3_4(landscape, stock, entries)
