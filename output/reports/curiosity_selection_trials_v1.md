@@ -321,7 +321,25 @@ renewal, should rise.
   - a synchronous-cohort version (needs new code);
   - a students-by-curiosity figure;
   - full-range founders for the mutation sweep.
-- **Next:** new-peak refilling (`IE-0009`).
+- **Next:** new-peak refilling (`IE-0009`; done 2026-12-14, see the parallel-work section).
+
+# Parallel work on the same question (added 2026-12-14, after the merge)
+
+`origin/jokoexplore` was merged after this report was written. It brought
+two things.
+
+- **Jakob's `darwinian_curiosity` line** (2026-12-12/13). Reports are in
+  `output/reports/darwinian_*.md`, the manuscript is
+  `drafts/paper_darwinian_v1.md`. It asks the same question with a
+  depletable landscape (no refill), $N = 20$ and mutation SD 0.02–0.05.
+- **`ADR-0005`.** Its refill mode `potential_landscape` is the new-peak
+  refilling of `IE-0009`.
+
+`CONT8`, section 5, compares the two lines side by side. They agree that
+selection by attention erodes curiosity, that the collapse deepens with
+$N$, and that a lottery stops it. They differ on `prestige_visibility`
+fitness and on noisier PhDs, but the runs behind each difference also
+differ in design.
 
 # Provenance
 

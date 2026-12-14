@@ -69,3 +69,84 @@ Both follow-up checks ran on `jokoexplore` (520 runs total, 0 failures; `output/
 - **20-generation horizon ($H = 1600$):** 5-year smoothed visibility stock ($\gamma_v = 0.933$) crosses the cliff completely ($0.21$ / $0.19$, 58%–63% sub-cliff); `vis_x_prestige` equilibrates at $0.43$ / $0.35$; $\beta = 0.5$ self-limits at $0.41$–$0.45$.
 - **`Tier M2` bridge (`darwinian_v3_m2_bridge.md` & `darwinian_v3_m2_buffer.md`, 480 runs):** Goal-matched collaboration ($\lambda = 1$) buffers visibility collapse across **12/12** `credit` $\times$ `pull` cells ($+0.165$ / $+0.228$ at `pull = 1`, holding $\bar{c} \approx 0.38$–$0.41$) without arresting it, and is neutral under `prestige` fitness.
 - **First lean manuscript delivered:** `drafts/paper_darwinian_v1.{md,pdf}` (v1.1, 8 main-text figures uniting static v3.5 baseline + `CONT8` Darwinian arc + v3 robustness).
+
+
+### 5. Evolution line update (`P-0012`, `scripts/evolution/`, 2026-12-07 to 2026-12-14)
+
+*Added by Paul & Claude when `origin/jokoexplore` was merged (2026-12-14).
+This line ran in Paul's working tree at the same time as the
+`darwinian_curiosity` line above. It was not committed until 2026-12-14, so
+neither line saw the other.*
+
+- **Full account:** `output/reports/curiosity_selection_trials_v1.md`,
+  `AdmiralsLog/ideas/embraced/IE-0009-new-peak-refilling.md`, and
+  `AdmiralsLog/logs/2026-12.md` (2026-12-07 to 2026-12-14).
+- **Figures:** `drafts/article_latex_files/figures/` (`fig1`–`fig5` and
+  `new_peak/`; ignored by git) and `data/article_founder_ranges/figures/`
+  (tracked).
+
+**Design.** `EvolutionModel` sits on the refill round's
+`GaussianRefillModel`, built to Paul's rulings in `P-0012`.
+
+- $N = 50$ (20, 40 and 80 in `evolution_v2`).
+- `mgstd5` hills, with a noise variant.
+- Refill:
+  - the stock-conserving Gaussian refill with $\sigma = 5$ (`ADR-0005`
+    `gaussian_neighbour`);
+  - from 2026-12-14, new-peak refilling (`ADR-0005`
+    `potential_landscape`).
+- Mutation: SD 0.1, clipped to $[0, 1]$.
+- Founders: $U(0, 1)$, plus founder ranges.
+- Supervisor drawn in proportion to the cumulative or the vanishing
+  (5-year) `prestige_visibility` stock, against a lottery.
+- 40 seeds.
+
+**Headlines.**
+
+1. **Selection lowers curiosity slowly, down to a floor.** Under selection
+   on `prestige_visibility`, mean curiosity falls from 0.5 to 0.25 in 6.25
+   generations and to 0.19 by generation 10 ($N = 50$). The floor is
+   0.12–0.15 after 15–20 generations ($N = 40$, 80). The mutation clip at 0
+   sets it. Under the lottery, curiosity stays at 0.54.
+2. **The harvest cost is moderate.** In the last generation, selection
+   harvests 0.165–0.171 per generation against 0.199 for the lottery, about
+   15–17% less. With the Gaussian refill, every population is capped at the
+   flat-landscape rate of 0.20.
+3. **A curious minority survives and is rewarded less.** About 15% have
+   $c \ge 0.3$, even when the founders are incurious. They keep the crowd
+   moving, but get 0.76 students per career against 1.04 for the others.
+4. **Robust to stock and landscape.** The cumulative and vanishing stocks,
+   and the hills and noise landscapes, give the same results.
+5. **Mutation size (founders in 0–0.3).**
+   - Below an SD of 0.02–0.05 the population behaves like a homogeneous one.
+   - At SD 0.15–0.2 the harvest rises to 0.166 (lottery 0.186).
+6. **New-peak refilling.**
+   - The harvest ceiling rises to 0.35 per generation.
+   - Curiosity under selection is unchanged (0.266).
+   - Selection still costs $15\% \pm 8\%$ of the lottery's harvest.
+
+**The two lines side by side.**
+
+| | `darwinian_curiosity` (Jakob, 2026-12-12/13) | `evolution` (Paul, 2026-12-07/14) |
+| --- | --- | --- |
+| Model | `DarwinianModel(MyModel)`, `scripts/darwinian_curiosity/` | `EvolutionModel(GaussianRefillModel)`, `scripts/evolution/` |
+| Landscape renewal | none: depletable landscape over 800 steps | Gaussian refill $\sigma = 5$; new-peak refilling |
+| $N$ | 20 (check at 50) | 50 (20, 40, 80 in `evolution_v2`) |
+| Mutation SD | 0.02 and 0.05 (0.15 tested) | 0.1 (0–0.2 swept) |
+| `prestige_visibility` fitness | barely drifts: 0.46 at 10 generations ($N = 20$) | drifts: 0.19 at 10 generations ($N = 50$); 0.43 at 6.25 generations for $N = 20$ |
+| Pure visibility fitness | 0.22 / 0.18 ($N = 20$); 0.10 / 0.12 ($N = 50$) | 0.18 / 0.14 / 0.11 ($N = 20$ / 40 / 80, generations 41–50) |
+| Lottery | arrests the drift | arrests the drift |
+| Noisier PhDs | $\sigma_c = 0.15$ worsens the drift (`vis_x_prestige`, $U(0, 1)$ founders) | a larger SD raises curiosity and harvest (`prestige_visibility`, founders in 0–0.3) |
+| Manuscript | `drafts/paper_darwinian_v1.md` v1.1 | `drafts/article_latex_files/` (*Research Policy* skeleton, figures 1–5) |
+
+Both lines agree on four points:
+
+- selection by attention erodes curiosity;
+- pure visibility is the strongest pull;
+- the collapse deepens with $N$;
+- a lottery stops it.
+
+They differ on two points, `prestige_visibility` fitness and noisier PhDs.
+On each, the two lines differ in landscape renewal, $N$, mutation size and
+founders at once, so neither difference is a contradiction yet. Settling
+them takes one matched pair of runs.

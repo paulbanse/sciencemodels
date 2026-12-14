@@ -101,7 +101,8 @@ landscape), and the stock is scaled to 1 as usual. Each run draws its own
 map. The richest tile holds about twice the mean, and the top 5% of tiles
 hold about 10% of the stock (with `mgstd5`, 12-18 times the mean and 43-60%).
 
-**New-peak refilling** (Paul, 2026-12-14, `AdmiralsLog/ideas/IE-0009-new-peak-refilling.md`).
+**New-peak refilling** (Paul, 2026-12-14, `AdmiralsLog/ideas/embraced/IE-0009-new-peak-refilling.md`;
+`ADR-0005` names this mode `potential_landscape`, the code still says `new_peak`).
 `figures/new_peak/` holds figures 1-5 again, with the Gaussian refill replaced
 by new-peak refilling, on the hill landscape, with selection on the vanishing
 stock (Paul's choices). How it works:

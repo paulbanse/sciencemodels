@@ -14,6 +14,7 @@ This directory holds manuscript drafts and integrated paper sketches synthesizin
 | :--- | :--- | :--- | :--- | :--- |
 | [paper_sketch_v1.md](file:///Users/joko/Git/sciencemodels/drafts/paper_sketch_v1.md) | v1 (2026-11-15) | Full 6-section manuscript synthesis across Model Tiers `M0` $\to$ `M1` $\to$ `M2` (Waves 1–4 + legacy baseline) | `CONT1`–`CONT7` (`CONT6` + `CONT2` as Section 2 Theory/Architecture) | active draft |
 | [article_latex_files/](article_latex_files/README.md) | skeleton (2026-12-08) | Empty LaTeX skeleton for a *Research Policy* submission (Elsevier `elsarticle`, author-year, double-anonymised: manuscript, separate title page, highlights); dummy title, no text | none yet | skeleton |
+| [paper_darwinian_v1.md](paper_darwinian_v1.md) | v1.1 (2026-12-13) | Lean `CONT8` manuscript, "Selected Against Curiosity" (Jakob's line): static visibility cliff, Darwinian collapse of curiosity on a depletable landscape ($N = 20$), lottery countermeasures, `M2` bridge; 8 figures; compiled PDF | `CONT8` (with `CONT6`, `CONT7` for the static baseline) | active draft |
 
 ## Archived Drafts (`drafts/archive/`)
 

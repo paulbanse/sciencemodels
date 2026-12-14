@@ -4,12 +4,13 @@ author: "Paul (idea), Claude (record)"
 date: "2026-12-14"
 tags: [idea, refill, epistemic-landscape, open-endedness, evolution, curiosity, cont8]
 project: "sciencemodels"
-status: idea
+status: embraced
 ---
 
-- **Status:** idea (captured 2026-12-14; design ruled by Paul the same day;
-  implemented in `scripts/evolution/newpeak_model.py`; first trial, article
-  figures 1–5, run 2026-12-14)
+- **Status:** embraced (2026-12-14: adopted as mode 5, `potential_landscape`,
+  of `ADR-0005`, ruled by Jakob the same day; design ruled by Paul;
+  implemented in `scripts/evolution/newpeak_model.py` under the name
+  `new_peak`; first trial, article figures 1–5, run 2026-12-14)
 - **Date:** 2026-12-14
 - **Spark:** Paul, 2026-12-14. Trials so far use the Gaussian refill
   ($\sigma = 5$), which spreads the initial hills into a flat landscape
@@ -18,7 +19,11 @@ status: idea
   (`output/reports/curiosity_selection_trials_v1.md`, "The refill sets the
   ceiling"). Paul's request: get ready to repeat the trials with a
   different refill rule.
-- **Related:** `AdmiralsLog/ideas/IE-0006-endless-epistemic-space.md`
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`
+  (mode 5 `potential_landscape` is this rule: same conversion
+  $K \leftarrow K + \Delta k\,\Pi$, rollover when the cycle harvest reaches
+  $K_{\text{tot}}$, the same split of the crossing harvest),
+  `AdmiralsLog/ideas/IE-0006-endless-epistemic-space.md`
   (Option 3, new-peak birth; Option 5, the Gaussian refill this would
   replace), `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`,
   `output/reports/curiosity_selection_trials_v1.md` (baseline),
@@ -156,3 +161,15 @@ $c \ge 0.5$, 1.3 at $c = 0.2$, 0.47 at $c = 0.1$ and none at $c = 0$.
 **Open.** It is not yet known whether the gap widens over 10 generations.
 The founder ranges (800 steps) would show it. The noise landscape is not
 run.
+
+## Compliance with `ADR-0005` (checked 2026-12-14, after the merge)
+
+| `ADR-0005` rule | `newpeak_model.py` |
+| --- | --- |
+| Conversion, rollover and crossing-harvest split of mode 5 | identical |
+| Potential from the same landscape family, fresh seeded draw | yes; own generator per (`agent_seed`, cycle), which the ADR allows ("dedicated seeded sub-generator derived from `agent_seed`") |
+| Mode name `potential_landscape` | not yet: the code and the data folder say `new_peak` |
+| Probe: stock error $\le 10^{-12}$ per step | checked at every record (every 10 steps; worst $8.9 \times 10^{-16}$), not at every step |
+| Record `cumulative_harvest_flow` and windowed flow | yes |
+| Record `explored_percentage` and `Corr(prestige, ideal_merit)` | not in the article runs |
+| Refill in core `MyModel`, default `"off"` | no: a subclass in `scripts/evolution/`, nothing under `sciencemodels/` edited |

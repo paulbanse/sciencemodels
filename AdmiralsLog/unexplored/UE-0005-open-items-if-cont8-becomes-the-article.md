@@ -59,3 +59,21 @@ main goal moves to the `CONT8` storyline.
 8. **Housekeeping.** `CONT8` is Admiral-authored, and `ADR-0004` places such
    material in the live records (for example `drafts/`) rather than
    `contributions/`; `CONT8` is also missing from the contributions register.
+
+9. **Two parallel lines (added 2026-12-14, after the merge of
+   `origin/jokoexplore`).** The `CONT8` question now has two independent
+   implementations:
+   - Jakob's `scripts/darwinian_curiosity/`: no refill, $N = 20$;
+     manuscript `drafts/paper_darwinian_v1.md`.
+   - Paul's `scripts/evolution/`: Gaussian or new-peak refill, $N = 50$;
+     manuscript `drafts/article_latex_files/`.
+
+   To be ruled jointly (`ADR-0004`):
+   - one model implementation, or the two kept as cross-checks;
+   - one manuscript;
+   - the refill mode under `ADR-0005`;
+   - the default $N$ and mutation size.
+
+   A matched pair of runs should first settle the two disagreements:
+   `prestige_visibility` fitness, and noisier PhDs (see `CONT8` §5).
+
