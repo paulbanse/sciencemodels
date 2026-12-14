@@ -10,6 +10,8 @@ project: sciencemodels
 
 **Version 1** (December 2026)
 
+> **Flag (2026-12-14, added after this report): `prestige_visibility` has changed definition.** `ADR-0006` Module 2 renormalised the perceived recognition flow after these runs. Every run in this report selects on `prestige_visibility`, so every run used the earlier definition, and the current code no longer reproduces them. On Jakob's Part A protocol ($N = 20$, no refill, mutation SD 0.05, the same 20 seeds), the current code reproduces his archived `prestige`, `vis_x_prestige` and `visibility` end points to the third decimal. It moves `prestige_visibility` from 0.462 to 0.469 (`mgstd5`) and from 0.460 to **0.404** (`noisypr5`); the share at or below the cliff falls from 0.262 to 0.182 (`scripts/evolution/check_darwinian_fusion.py`, `data/evolution_fusion_check/summary.json`). The conclusions here should be rechecked under the current definition (`ADR-0008`, first run due).
+
 > **STATUS: MODEL-INTERNAL, NOT CALIBRATED** (owner ruling, 2026-11-13).
 > Paul asked on 2026-12-14 to integrate the two evolution lines (his
 > `scripts/evolution/`, Jakob's `scripts/darwinian_curiosity/`), to apply

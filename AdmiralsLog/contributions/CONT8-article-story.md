@@ -37,7 +37,7 @@ And we round up talking about additional thing that could change a bit the resul
 | --- | ---: | ---: | ---: | --- |
 | **`prestige`** (output proxy) | **0.70** | **0.64** | low | Selects curiosity **UP** (favors pioneers) |
 | **`non-heritable control`** | **0.50** | **0.50** | baseline | Exact flat null (bit-identical across fitness rules) |
-| **`prestige_visibility`** (hybrid) | **0.46** | **0.46** | low | Barely drifts |
+| **`prestige_visibility`** (hybrid) | **0.46** | **0.46** | low | Barely drifts *(flag, 2026-12-14: under the current `ADR-0006` Module 2 definition the same protocol and seeds give 0.469 / 0.404; `P-0013`)* |
 | **`vis_x_prestige`** (normalized mix) | **0.45** | **0.34** | moderate | Drifts downward (stronger on noisy terrain) |
 | **`visibility`** (pure spatial attention) | **0.220** | **0.183** | **48% / 61%** | **Crosses Stage-2 cliff**; harvest drops $\approx 10$ pp on `noisypr5` |
 

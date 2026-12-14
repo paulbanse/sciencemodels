@@ -67,4 +67,6 @@ Jakob's other knobs are not in the engine:
 - **Runs stored before 2026-12-14 that select on `prestige_visibility` or
   `prestige_visibility_vanishing`** no longer replay: `ADR-0006` Module 2
   renormalised the stock (log, 2026-12-14, eighth entry). These include
-  `refill_screen_v1` and the `pvis_van` article arms.
+  `refill_screen_v1` and the `pvis_van` article arms. On Jakob's Part A,
+  the current code gives 0.469 / 0.404 where his archive has 0.462 / 0.460
+  (`check_darwinian_fusion.py`); every other arm matches.

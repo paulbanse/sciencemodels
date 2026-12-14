@@ -24,6 +24,11 @@ project: "sciencemodels"
   (the binding form of section 3); `BASELINE` in
   `scripts/evolution/evolution_model.py`
 
+> **Flag: `prestige_visibility` has changed definition.** The screen
+> behind this record selected on `prestige_visibility` before `ADR-0006`
+> Module 2 renormalised it, and the current code no longer reproduces it
+> (section 4).
+
 > **Model-internal, not calibrated** (owner ruling, 2026-11-13). Every number
 > below is read from `data/refill_screen_v1/analysis/summary_all.json` or
 > from the figures it feeds; none is new.
@@ -173,8 +178,10 @@ Why these two choices follow from the screen:
   - it covered refill `off` and `gaussian_neighbour` only, not
     `random_cells`.
 
-  A rerun of the standard cell under the current definition would confirm
-  section 2.2 for the standard procedure.
+  The definition change does move results. On Jakob's Part A protocol ($N = 20$, no refill, mutation SD 0.05, the same 20 seeds), the current code reproduces his archived `prestige`, `vis_x_prestige` and `visibility` end points to the third decimal. It moves `prestige_visibility` from 0.462 to 0.469 (`mgstd5`) and from 0.460 to **0.404** (`noisypr5`); the share at or below the cliff falls from 0.262 to 0.182 (`scripts/evolution/check_darwinian_fusion.py`, `data/evolution_fusion_check/summary.json`).
+  A rerun of the standard cell under the current definition is therefore
+  needed before section 2.2 can be taken as confirmed for the standard
+  procedure.
 - **`random_cells` weakens the link between prestige and merit at
   $N = 50$.** Corr(prestige, ideal merit) in the last generation lies 0.19
   below the other modes ($p = 10^{-15}$), on every landscape alike. Analyses

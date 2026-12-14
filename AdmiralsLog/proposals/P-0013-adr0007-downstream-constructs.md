@@ -157,7 +157,12 @@ is flagged below for his review.
      `prestige_visibility`, `visibility`, `vis_x_prestige`, and both
      controls;
    - the current core reproduces his `visibility` endpoints exactly: 0.220
-     on `mgstd5` and 0.183 on `noisypr5`.
+     on `mgstd5` and 0.183 on `noisypr5`;
+   - **flag: `prestige_visibility` has changed definition** (`ADR-0006`
+     Module 2), and it shows. On Jakob's Part A protocol ($N = 20$, no refill, mutation SD 0.05, the same 20 seeds), the current code reproduces his archived `prestige`, `vis_x_prestige` and `visibility` end points to the third decimal. It moves `prestige_visibility` from 0.462 to 0.469 (`mgstd5`) and from 0.460 to **0.404** (`noisypr5`); the share at or below the cliff falls from 0.262 to 0.182 (`scripts/evolution/check_darwinian_fusion.py`, `data/evolution_fusion_check/summary.json`). Every stored result that
+     selects on it predates the change, including `paper_darwinian_v1`
+     §4.1 (0.46 / 0.46) and `refill_screen_v1`. Item A2 should be ruled on
+     the current definition.
 
    The first pass found one tie rule that differed. For `vis_x_prestige` at
    the set-up spawn, before anyone has visibility, Jakob's code takes the

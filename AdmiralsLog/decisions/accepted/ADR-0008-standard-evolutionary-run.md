@@ -32,6 +32,13 @@ project: "sciencemodels"
 - **Spawned:** `BASELINE` and `baseline_params()` in
   `scripts/evolution/evolution_model.py` (2026-12-14)
 
+> **Flag: `prestige_visibility` has changed definition.** The grounds below
+> (`CONT9`, `refill_screen_v1`) come from runs that selected on
+> `prestige_visibility` before `ADR-0006` Module 2 renormalised it. The
+> change measurably moves that arm (Consequences). The standard procedure
+> does not depend on the stock, but its grounds need the rerun named
+> below.
+
 *Numbering.* `ADR-0006` and `P-0013` name `ADR-0007` as the future ADR on
 downstream constructs, so that id stays reserved for it.
 
@@ -147,6 +154,7 @@ must declare each departure.
   `refill_screen_v1`) predate the `ADR-0006` Module 2 renormalisation. The
   grounds above therefore rest on the earlier stock. `pvis_renorm_check_v1`
   found robustness, not reversal, but did not cover `random_cells`.
+  On Jakob's Part A protocol ($N = 20$, no refill, mutation SD 0.05, the same 20 seeds), the current code reproduces his archived `prestige`, `vis_x_prestige` and `visibility` end points to the third decimal. It moves `prestige_visibility` from 0.462 to 0.469 (`mgstd5`) and from 0.460 to **0.404** (`noisypr5`); the share at or below the cliff falls from 0.262 to 0.182 (`scripts/evolution/check_darwinian_fusion.py`, `data/evolution_fusion_check/summary.json`).
   Confirming the standard cell under the current stock is the first run
   this ADR calls for.
 
