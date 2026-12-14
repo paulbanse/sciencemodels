@@ -53,6 +53,7 @@ data/*
 # Zahlen (CSV) bleiben generiert und ignoriert.
 # -----------------------------------------------------------
 !output/report_notebook_v1/*.png
+!output/report_notebook_v1/prototypes/*.png
 data/*
 !data/*/
 data/*/*
@@ -67,6 +68,7 @@ data/*/*
 # Verlags-PDFs, Urheberrecht) und alles andere Generierte.
 # -----------------------------------------------------------
 !output/report_notebook_v1/*.pdf
+!output/report_notebook_v1/prototypes/*.pdf
 !data/*/figures/*.pdf
 !AdmiralsLog/*.pdf
 !AdmiralsLog/*/*.pdf

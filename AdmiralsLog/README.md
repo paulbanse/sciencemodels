@@ -17,4 +17,4 @@ and its register, what happened (`logs/`), and what is retired
 
 ## Register counters
 
-Next ids: ADR-0005, BUG-0007, CONT9, DE-0001, IE-0010, UE-0006, P-0013.
+Next ids: ADR-0006, BUG-0007, CONT9, DE-0001, IE-0010, UE-0006, P-0013.

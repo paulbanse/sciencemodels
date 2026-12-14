@@ -23,3 +23,49 @@ We can then identify potential solutions against that effect (and put everything
 
 And we round up talking about additional thing that could change a bit the results, like w,  and conclude on some potential policy options that would be cool in domains where this problem would be identified.
 
+
+
+---
+
+## Empirical Pilot Update (`darwinian_curiosity_v1`, 2026-12-12)
+
+*Added by Jakob & Antigravity after executing the 1,040-run pilot (`cc16d7c`, `output/reports/darwinian_curiosity_v1.{md,pdf}`) on the `ADR-0003` 6-month clock ($N = 20$, $g = 0.25$, `fixed_span`, $\tau_{\max} = 80$, $\gamma = 0.933$, $H = 800$ = 10 generations, 20 seeds/cell; founder cohort $c_i(0) \sim U(0, 1)$, mean $0.50$).*
+
+### 1. Selection Engine (Part A, 400 runs — `F_darwinian_curiosity_drift.png`)
+
+| Reproduction Fitness $W_i$ | Final $\bar{c}$ (`mgstd5`) | Final $\bar{c}$ (`noisypr5`) | Share at $c \le 0.2$ (`mgstd5` / `noisypr5`) | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| **`prestige`** (output proxy) | **0.70** | **0.64** | low | Selects curiosity **UP** (favors pioneers) |
+| **`non-heritable control`** | **0.50** | **0.50** | baseline | Exact flat null (bit-identical across fitness rules) |
+| **`prestige_visibility`** (hybrid) | **0.46** | **0.46** | low | Barely drifts |
+| **`vis_x_prestige`** (normalized mix) | **0.45** | **0.34** | moderate | Drifts downward (stronger on noisy terrain) |
+| **`visibility`** (pure spatial attention) | **0.220** | **0.183** | **48% / 61%** | **Crosses Stage-2 cliff**; harvest drops $\approx 10$ pp on `noisypr5` |
+
+### 2. Countermeasures Against Drift (Part B, 640 runs — `F_darwinian_interventions.png`)
+
+- **PhD grant lottery ($\alpha = 0$): clear winner.** Fully arrests collapse on both landscapes ($\Delta \bar{c} \approx +0.35$, restoring $\bar{c} \approx 0.57$ / $0.54$, 95% CIs exclude zero) and improves harvest by $+0.02$ / $+0.09$ with no efficiency trade-off. Damped lottery ($\alpha = 0.5$) recovers roughly half the drift.
+- **Sabbatical shocks (`p_reloc = 0.02`): landscape-conditional.** Helps on `noisypr5` ($\Delta \bar{c} = +0.17$, CI excludes zero), null on `mgstd5` under `visibility`, and *backfires* on `mgstd5` under `vis_x_prestige` ($\Delta \bar{c} = -0.08$).
+- **Retention $\gamma \in \{0.5, 1.0\}$ & junior noise ($\epsilon = 0.30$ for tenure $< 20$, random spawn): nulls** on curiosity drift (random spawn shifts alignment $+0.096$ on `mgstd5` vs. $-0.049$ on `noisypr5`).
+- **High mutation ($\sigma_c = 0.15$): not a rescue** — under `vis_x_prestige` on `mgstd5`, it *worsens* drift ($\Delta \bar{c} = -0.097$, sub-cliff share $+23$ pp).
+
+### 3. Follow-Up Stress Tests Completed (`darwinian_v2_smoothed_beta` & `darwinian_v2_paradigm_shock`, 2026-12-12)
+
+Both follow-up checks ran on `jokoexplore` (520 runs total, 0 failures; `output/reports/darwinian_v2_smoothed_beta.{md,pdf}` and `output/reports/darwinian_v2_paradigm_shock.{md,pdf}`):
+
+1. **Smoothed visibility stock ($V_{\text{stock}}$, 5-year half-life $\gamma_v = 0.933$, 120 runs) — collapse survives:**
+   Smoothing softens the drop modestly but does **not** arrest it: even at $\gamma_v = 0.933$, final $\bar{c}_{800}$ falls to **$0.325 \pm 0.097$** on `mgstd5` (34% at $c \le 0.2$) and **$0.229 \pm 0.069$** on `noisypr5` (50% at $c \le 0.2$).
+2. **Continuous fitness tipping point $\beta^*$ ($W_i(\beta) = \tilde{P}_i^{1-\beta}\tilde{V}_i^\beta$, 200 runs) — tips well below 50/50:**
+   Selection flips from upward ($\bar{c}_{800} > 0.5$) to downward ($\bar{c}_{800} < 0.5$) at **$\beta^* = 0.392$** (95% CI `[0.277, 0.529]`) on `mgstd5` and **$\beta^* = 0.231$** (95% CI `[0.142, 0.530]`) on `noisypr5`. Even when reproduction rewards 60%–75% production and only 25%–40% visibility, Darwinian selection already erodes curiosity.
+3. **$t = 400$ Paradigm-Shift Shock (+0.50 mass fresh Gaussian peak, 200 runs) — clean-terrain output cost & full lottery rescue:**
+   - Pure `visibility` loses **$-16.6$ pp** of new-paradigm mass mined vs. `prestige` on `mgstd5` ($0.455$ vs. $0.622$, paired $p = 0.0014$) and **$-14.6$ pp** on `noisypr5` ($0.483$ vs. $0.629$, $p = 5.4 \times 10^{-5}$).
+   - Discovery latency slows **$2.7\times\text{–}4.0\times$** on `mgstd5` ($146.3$ vs. $54.4$ steps; 2/20 seeds never find the new peak) and **$5.1\times\text{–}7.4\times$** on `noisypr5` ($109.3$ vs. $16.1$ steps; all paired $p \le 0.009$).
+   - **PhD grant lottery ($\alpha = 0$) fully rescues adaptability:** cuts latency by $-109.3$ steps (`mgstd5`, $p = 0.0050$) and $-87.9$ steps (`noisypr5`, $p = 0.0012$), restores 100% discovery, and recovers $+14.7$ pp / $+13.2$ pp of new-paradigm mass mined ($p = 0.0092$ / $0.00037$).
+
+
+### 4. Robustness, Policy Thresholds, `M2` Bridge & First Paper Draft (`darwinian_v3` + `paper_darwinian_v1`, 2026-12-13)
+
+- **Partial-lottery threshold (`darwinian_v3_robustness_policy.md`, 680 runs):** Mixed-funding lotteries need **$f_{\text{lot}}^* \approx 0.61$** (`mgstd5`) / **$0.62$** (`noisypr5`) to hold $\bar{c}_{800} \ge 0.40$; damped roulettes need $\alpha^* \approx 0.45$ / $0.18$.
+- **Finite-size check ($N = 50$, $g = 0.625$):** Visibility collapse **deepens** to $0.099$ / $0.118$ (vs. $0.220$ / $0.183$ at $N = 20$), ruling out small-$N$ genetic drift; lottery rescue ($0.58$ / $0.45$) and prestige up-selection ($0.73$ / $0.69$) hold.
+- **20-generation horizon ($H = 1600$):** 5-year smoothed visibility stock ($\gamma_v = 0.933$) crosses the cliff completely ($0.21$ / $0.19$, 58%–63% sub-cliff); `vis_x_prestige` equilibrates at $0.43$ / $0.35$; $\beta = 0.5$ self-limits at $0.41$–$0.45$.
+- **`Tier M2` bridge (`darwinian_v3_m2_bridge.md` & `darwinian_v3_m2_buffer.md`, 480 runs):** Goal-matched collaboration ($\lambda = 1$) buffers visibility collapse across **12/12** `credit` $\times$ `pull` cells ($+0.165$ / $+0.228$ at `pull = 1`, holding $\bar{c} \approx 0.38$–$0.41$) without arresting it, and is neutral under `prestige` fitness.
+- **First lean manuscript delivered:** `drafts/paper_darwinian_v1.{md,pdf}` (v1.1, 8 main-text figures uniting static v3.5 baseline + `CONT8` Darwinian arc + v3 robustness).
