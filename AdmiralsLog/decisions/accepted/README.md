@@ -10,3 +10,4 @@ is authoritative.
 | ADR-0002 | Coding style and reproducibility (notebooks vs scripts) | accepted |
 | ADR-0003 | Canonical time-scale anchoring (6-month step clock) | accepted |
 | ADR-0004 | Co-Command: Two Admirals (Jakob Kapeller & Paul Banse) | accepted |
+| ADR-0005 | Canonical refill modes (stock-conserving open-endedness specification) | accepted |
