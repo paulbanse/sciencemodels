@@ -17,6 +17,7 @@ behaviour spawns an ADR, which cites the proposal in `Spawned:`. Naming:
 | P-0010 | Path B v3: post-project link dissolution hazard and shift-based Gate 2 evaluation (`path_b_probe_v3`) | operative | open (flagship collaboration track) | co-Admirals |
 | P-0012 | Evolutionary curiosity selection: heritable curiosity, prestige x visibility supervisor choice, Gaussian refill (`CONT8` storyline, `IE-0008`; first look `evolution_v1`) | strategic / operative | exercised (awaiting ruling on whether the `CONT8` story holds) | Paul |
 | P-0013 | Develop `ADR-0007`: canonical downstream constructs — Selection Fitness ($W_a$, renaming $\beta \to \omega$), Tier `M2` Dyadic Utility ($U_{ij}$), and External Evaluation ($M_{\text{local}}, M^*$, flow & alignment reporters) | strategic / operative | open (awaiting co-Admiral rulings on Modules A–C) | co-Admirals |
+| P-0014 | Synchronize reference flow ($\bar{k}$ / $\bar{v}$) to eliminate the 1-agent intra-step lag and restore exact `structural`-vs.-`equal_split` bit-identity on `prestige_visibility` | operative | open (awaiting ruling: Option 1 Phase-8 snapshot vs. Option 2 Phase-2 exact $\bar{v}(t)$) | co-Admirals |
 
 ## Executed Proposals (`proposals/executed/`)
 
