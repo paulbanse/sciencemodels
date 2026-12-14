@@ -23,13 +23,14 @@ be equal as floats, with no tolerance.
    ``SelectionModel(refill_mode="off")`` against
    ``EvolutionModel(refill_sigma=None)``.
 4b. **The two evolution lines are one model.**  Jakob's
-   ``DarwinianModel`` (``scripts/darwinian_curiosity``, Part A baseline:
-   ``prestige_visibility`` fitness, N = 20, no refill; sigma_c 0.05 and
-   0.1, seeds 0-5, both of his landscapes: 24 runs) against
+   ``DarwinianModel`` (Part A baseline: ``prestige_visibility`` fitness,
+   N = 20, no refill; sigma_c 0.05 and 0.1, seeds 0-5, both of his
+   landscapes: 24 runs) against
    ``SelectionModel(zero_weight_pick="first", refill_mode="off")``: the
-   curiosities and the knowledge map after every one of 800 steps.  Importing
-   his driver creates its empty output folders; they are removed at the end
-   if they did not exist before.
+   curiosities and the knowledge map after every one of 800 steps.  Since
+   the fusion of 2026-12-14 his class is read from git history
+   (``legacy_darwinian.py``; ``scripts/darwinian_curiosity/`` was deleted),
+   and ``check_darwinian_fusion.py`` extends this case to every Part A arm.
 5. **Stock at every step (``ADR-0005`` enforcement).**
    - Each mode runs 300 steps.
    - ``random_cells``, ``gaussian_neighbour`` and ``potential_landscape``:
@@ -81,7 +82,6 @@ POT_CASES = [("pvis_van", 0), ("hetero", 2), ("homog_c03", 1), ("lottery", 5)]
 DRIVER_CASES = [("pvis_van", 11), ("homog_c00", 0), ("homog_c10", 39)]
 DARWIN_CASES = [(land, seed, sd) for land in ("mgstd5", "noisypr5") for seed in range(6)
                 for sd in (0.05, 0.1)]
-DARWIN_DIR = REPO / "scripts" / "darwinian_curiosity"
 STOCK_STEPS = 300
 
 
@@ -151,18 +151,20 @@ def run_case(kind: str, arm_name: str, seed: int) -> dict:
 
 def darwin_case(landscape: str, seed: int, sigma: float, steps: int = 800) -> dict:
     """``DarwinianModel`` against ``SelectionModel`` after every step."""
+    import inspect
+
+    import legacy_darwinian
+
     t0 = time.time()
-    if str(DARWIN_DIR) not in sys.path:
-        sys.path.insert(0, str(DARWIN_DIR))
-    import run_darwinian_curiosity as D
-    cell = dict(fitness="prestige_visibility", landscape=landscape, sigma_c=sigma,
-                inherit_curiosity=True, alpha=1.0, p_reloc=0.0, gamma=float(D.GAMMA),
-                epsilon_junior=None, r_spawn="exact")
+    D = legacy_darwinian.load()
+    base = next(c for c in D.cell_list_part_a() if c["fitness"] == "prestige_visibility"
+                and c["landscape"] == landscape and c["inherit_curiosity"])
+    cell = dict(base, sigma_c=sigma)  # his Part A cell at this mutation SD
     p = D.params_for(cell, seed)
     p["step_limit"] = steps
     a = D.DarwinianModel(**p)
-    q = {k: v for k, v in p.items() if k not in
-         ("fitness", "inherit_curiosity", "sigma_c", "alpha", "p_reloc", "epsilon_junior", "r_spawn")}
+    sig = inspect.signature(D.DarwinianModel.__init__).parameters
+    q = {k: v for k, v in p.items() if sig.get(k) is None or sig[k].kind is not sig[k].KEYWORD_ONLY}
     q.update(supervisor_rule="prestige", fitness_prestige_stock="prestige_visibility",
              inherit_curiosity=True, mutation_sd=sigma, zero_weight_pick="first",
              refill_mode="off", record_every=10)
@@ -239,13 +241,7 @@ def main() -> int:
              for mode in ("off", "random_cells", "gaussian_neighbour", "periodic_peak", "potential_landscape")
              for land in ("mgstd5", "noisypr5")]
     t0 = time.time()
-    darwin_before = {p.name for p in (REPO / "data").glob("darwinian*")}
     res = Parallel(n_jobs=12)(tasks + stock)
-    for d in sorted((REPO / "data").glob("darwinian*")):
-        if d.name not in darwin_before:  # empty folders made by importing Jakob's driver
-            for sub in sorted(d.rglob("*"), key=lambda x: -len(x.parts)) + [d]:
-                if sub.is_dir() and not any(sub.iterdir()):
-                    sub.rmdir()
     cases, stocks = res[:len(tasks)], res[len(tasks):]
     out = {"written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "stored_potential_runs": None if POT_RUNS is None else str(POT_RUNS.relative_to(REPO)),

@@ -7,14 +7,29 @@ project: "sciencemodels"
 status: open
 ---
 
-- **Status:** open (awaiting co-Admiral rulings on Modules A–C before drafting `ADR-0007`)
+- **Status:** open. Module A was partly ruled by Paul on 2026-12-14 (A4,
+  A5 and the selection curvature; see "Rulings of 2026-12-14" below), and
+  Jakob's concurrence is pending under `ADR-0004`. Modules B and C await
+  rulings before `ADR-0007` is drafted.
 - **Class:** strategic / operative
 - **Date:** 2026-12-14
 - **Spark:** Acceptance of `ADR-0006` (2026-12-14), which canonized the agent-internal loop (Module 1: Perceived Tile Merit $M^I, \hat{M}^I, V, \Pi, T, M^P$; Module 2: Reward & $2 \times 2$ Prestige Matrix $v_a, r^{\text{obj}}, r^{\text{perc}}, P^{(m,\gamma)}$) and deliberately handed off the three system-level layers that consume those stocks to a dedicated `ADR-0007`.
 - **Outcome target:** Binding `ADR-0007` covering (A) Intergenerational Selection Fitness $W_a$, (B) Tier `M2` Dyadic Collaborator Utility $U_{ij}$, and (C) External Evaluation Benchmarks ($M_{\text{local}}, M^*$, alignment & flow metrics), accompanied by a companion TikZ architecture plate (`drafts/figures/selection_dyadic_eval_hierarchy.tex`) and a clean code/documentation alignment pass.
-- **Ruling:** pending (joint co-Admiral ruling recommended under `ADR-0004`, especially for Module A's consolidation of the two parallel evolution lines).
-- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/decisions/accepted/ADR-0004-two-admirals-co-command.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/proposals/P-0010-dyadic-link-dissolution-and-shift-gate.md`, `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`, `AdmiralsLog/ideas/IE-0008-metric-for-reproduction.md`, `docs/merit_and_reward_constructs.md`, `drafts/paper_darwinian_v1.md`, `drafts/paper_sketch_v1.md`
-- **Spawned:** - *(will spawn `ADR-0007` upon adoption)*
+- **Ruling:** partial. Paul, 2026-12-14:
+  - the two evolution lines are fused into `scripts/evolution/` (A5,
+    executed);
+  - standard procedure: $N = 50$, mutation SD 0.1, $U(0, 1)$ founders,
+    `random_cells` refill as the provisional standard (A4; `CONT9` §3,
+    binding as `ADR-0008`);
+  - selection curvature is not a model parameter, and the extensions are
+    parked in `P-0015`;
+  - junior perception noise is removed from the paradigm;
+  - `paper_darwinian_v1` is the main storyline, and
+    `drafts/article_latex_files/` is legacy.
+
+  Jakob's concurrence is pending (`ADR-0004`). Everything else is pending.
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/decisions/accepted/ADR-0004-two-admirals-co-command.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/proposals/P-0010-dyadic-link-dissolution-and-shift-gate.md`, `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`, `AdmiralsLog/ideas/IE-0008-metric-for-reproduction.md`, `docs/merit_and_reward_constructs.md`, `drafts/paper_darwinian_v1.md`, `drafts/paper_sketch_v1.md`, `AdmiralsLog/contributions/CONT9-refill-screen-and-standard-procedure.md`
+- **Spawned:** `AdmiralsLog/proposals/P-0015-evolution-extensions.md` (2026-12-14, the extensions parked from Module A); `AdmiralsLog/decisions/accepted/ADR-0008-standard-evolutionary-run.md` and `BASELINE` in `scripts/evolution/evolution_model.py` (2026-12-14, A4); *(will spawn `ADR-0007` upon adoption)*
 
 ---
 
@@ -37,6 +52,12 @@ driver implementations, timing quirks, and reporting asymmetries:
    merge log (`AdmiralsLog/logs/2026-12.md`), `scripts/darwinian_curiosity/`
    and `scripts/evolution/` evolved in parallel with different fitness defaults,
    mutation SDs (`0.02 / 0.05` vs. `0.10`), and refill couplings.
+   *Resolved 2026-12-14 (Paul).* The two lines had already been shown to be
+   one model on the `prestige_visibility` arm (log, 2026-12-14, sixth
+   entry). The new check `check_darwinian_fusion.py` extends this to every
+   Part A arm. `scripts/darwinian_curiosity/` is fused into
+   `scripts/evolution/` and deleted; commit `499a930` holds it. Its
+   extensions are parked in `P-0015`. The defaults are ruled (A4).
 3. **New normalized $2 \times 2$ prestige stocks need downstream wiring:**
    `ADR-0006` Module 2 fixes the $\sim 3{,}000\times$ scale distortion inside
    `prestige_visibility` and adds the 4th stock `prestige_visibility_vanishing`
@@ -85,6 +106,19 @@ where:
 - **$\alpha \ge 0$** is selection curvature ($\alpha = 1$ proportional
   roulette; $\alpha = 0.5$ concave damping; $\alpha = 0$ pure lottery).
 - **$f_{\text{lot}} \in [0, 1]$** is the mixed-funding lottery share.
+- *Ruling (Paul, 2026-12-14).* Selection curvature is not an important
+  parameter of the model. The canonical law fixes $\alpha = 1$ and
+  $f_{\text{lot}} = 0$. The pure lottery stays in the paradigm as the
+  `uniform` supervisor rule ($\alpha = 0$, equivalently
+  $f_{\text{lot}} = 1$). Damped roulettes and partial lotteries are
+  extensions (`P-0015` E1, E2).
+- *Correction (2026-12-14).* The first bullet says that $\omega = 0.5$ is
+  proportional to `vis_x_prestige` / `prestige_x_visibility` under
+  $\alpha = 1$. It is not: $W_a(0.5) = (\tilde{P}_a\tilde{V}_a)^{1/2}$,
+  while `prestige_x_visibility` draws in proportion to
+  $\tilde{P}_a\tilde{V}_a$, which is $\omega = 0.5$ only at $\alpha = 2$.
+  Jakob's v3 ran the two as separate arms with different results
+  (`P-0015` E3).
 - *(Note: as observed in `P-0012` note 3, scalar mean-normalization cancels
   out of $p_a$ at $\omega \in \{0, 0.5, 1\}$, and guarantees scale invariance
   for every interior $\omega \in (0, 1)$.)*
@@ -93,11 +127,74 @@ where:
 
 | ID | Decision Item | Recommended Default | Alternatives / Notes |
 | :--- | :--- | :--- | :--- |
-| **A1** | **Rename Darwinian blend weight** | Rename `beta_blend` $\beta \to \omega$ (code param `fitness_visibility_weight` / `omega`) | Eliminates collision with `ADR-0006`'s curiosity $\beta = c_a$ across papers and scripts. |
+| **A1** | **Rename Darwinian blend weight** | Rename `beta_blend` $\beta \to \omega$ (code param `fitness_visibility_weight` / `omega`) | Eliminates collision with `ADR-0006`'s curiosity $\beta = c_a$ across papers and scripts. *2026-12-14:* `beta_blend` is no longer in the code; it is parked as `P-0015` E3. The rename applies to the paper now, and to the knob if E3 is ported. |
 | **A2** | **Canonical prestige stock $P_a$ in $W_a$** | `prestige` ($P^{\text{obj},\text{cum}}$) for `M1` historical continuity, with `prestige_vanishing` ($P^{\text{obj},\text{van}}$) and normalized `prestige_visibility` / `prestige_visibility_vanishing` as named options | Decide whether evolutionary canonical default should shift to active $P^{\text{obj},\text{van}}$ (no tenure confounding) or stay $P^{\text{obj},\text{cum}}$. Note: with normalized $P^{\text{perc}}$ (ADR-0006 Module 2), test whether the `prestige_visibility` Darwinian arm drifts differently than under the old $3{,}000\times$-distorted formula! |
-| **A3** | **Attention input $V_a$ (instantaneous vs. stock)** | Allow both instantaneous globalized-centroid $V_{a,\text{pos}_a}$ (default, $\gamma_v = 0$) and smoothed stock $V_{\text{stock},a}(t) = \gamma_v V_{\text{stock},a}(t-1) + V_{a,\text{pos}_a}$ with canonical $\gamma_v = \gamma_{\text{van}} = 0.5^{1/10}$ | Keeps `v_stock` clean and anchored to the `ADR-0003` 5-year half-life rather than ad-hoc decay factors. |
-| **A4** | **Curiosity heritability & mutation** | $c_{\text{new}} = \text{clip}(c_{\text{sup}} + \eta, 0, 1)$, $\eta \sim \mathcal{N}(0, \sigma_c^2)$ | Reconcile canonical $\sigma_c$ across the two evolution lines (`0.02 / 0.05` in `darwinian_curiosity` vs. `0.10` in `scripts/evolution/`) and canonical founder curiosity distribution ($U(0,1)$ vs. low-$c$ start). |
-| **A5** | **Evolution codebase consolidation (`ADR-0004`)** | Consolidate `scripts/darwinian_curiosity/` and `scripts/evolution/` into one shared canonical evolution subclass (or core hook in `MyModel` alongside `ADR-0005` refill modes) | Joint co-Admiral decision (`ADR-0004`): also settles the two minor apparent disagreements flagged in the 2026-12-14 merge log via a matched comparison run. |
+| **A3** | **Attention input $V_a$ (instantaneous vs. stock)** | Allow both instantaneous globalized-centroid $V_{a,\text{pos}_a}$ (default, $\gamma_v = 0$) and smoothed stock $V_{\text{stock},a}(t) = \gamma_v V_{\text{stock},a}(t-1) + V_{a,\text{pos}_a}$ with canonical $\gamma_v = \gamma_{\text{van}} = 0.5^{1/10}$ | Keeps `v_stock` clean and anchored to the `ADR-0003` 5-year half-life rather than ad-hoc decay factors. *2026-12-14:* the fused engine uses the instantaneous $V_a$ only. The smoothed stock is parked as `P-0015` E4. |
+| **A4** | **Curiosity heritability & mutation** | $c_{\text{new}} = \text{clip}(c_{\text{sup}} + \eta, 0, 1)$, $\eta \sim \mathcal{N}(0, \sigma_c^2)$ | Reconcile canonical $\sigma_c$ across the two evolution lines (`0.02 / 0.05` in `darwinian_curiosity` vs. `0.10` in `scripts/evolution/`) and canonical founder curiosity distribution ($U(0,1)$ vs. low-$c$ start). **Ruled (Paul, 2026-12-14):** $\sigma_c = 0.1$, founders $U(0, 1)$, $N = 50$, refill `random_cells` ($m = 1$) as the provisional standard (the refill mode is otherwise undetermined). Binding as `ADR-0008`, and held in `BASELINE` (`scripts/evolution/evolution_model.py`); the grounds are in `CONT9`. Noisier PhDs, meaning SD above 0.1, are `P-0015` E6. |
+| **A5** | **Evolution codebase consolidation (`ADR-0004`)** | Consolidate `scripts/darwinian_curiosity/` and `scripts/evolution/` into one shared canonical evolution subclass (or core hook in `MyModel` alongside `ADR-0005` refill modes) | Joint co-Admiral decision (`ADR-0004`): also settles the two minor apparent disagreements flagged in the 2026-12-14 merge log via a matched comparison run. **Executed (Paul, 2026-12-14):** one folder, `scripts/evolution/`, with `SelectionModel` as the engine. `scripts/darwinian_curiosity/` is deleted; commit `499a930` holds it, and `legacy_darwinian.py` loads it for checks. Disagreements: the `prestige_visibility` one is mostly $N$ (refill screen); the noisier-PhD one is still open (`P-0015` E6). |
+
+
+### Rulings of 2026-12-14 (Paul) and their execution
+
+These rulings bind under `ADR-0004`. Each one that departs from Jakob's line
+is flagged below for his review.
+
+1. **Junior perception noise is removed from the paradigm.**
+   - It is gone from the code (it lived only in Jakob's drivers) and from
+     the step-anatomy plate (`drafts/figures/step_anatomy.tex`).
+   - Three of Jakob's documents still mention it, all with renders that come
+     from his pipeline. They are to drop it at their next revision:
+     - `drafts/paper_darwinian_v1.md` (abstract, §1, §5 table and text);
+     - `docs/merit_and_reward_constructs.md` (§1 step table, §2.2
+       subclass list);
+     - `output/reports/darwinian_curiosity_v1.md`, a generated report that
+       stays as produced.
+2. **The visibility arms are the same in both implementations.**
+   `scripts/evolution/check_darwinian_fusion.py` ran Jakob's 20 Part A cells
+   x 20 seeds against `SelectionModel`, comparing curiosities and the
+   knowledge map after every one of 800 steps:
+   - **400/400 pairs identical**, every arm: `prestige`,
+     `prestige_visibility`, `visibility`, `vis_x_prestige`, and both
+     controls;
+   - the current core reproduces his `visibility` endpoints exactly: 0.220
+     on `mgstd5` and 0.183 on `noisypr5`.
+
+   The first pass found one tie rule that differed. For `vis_x_prestige` at
+   the set-up spawn, before anyone has visibility, Jakob's code takes the
+   first researcher, while `SelectionModel` drew uniformly.
+   - Even so, the final mean curiosity of the 70 divergent pairs differed
+     by only $-0.034$ to $0.000$ per cell, each within one standard error.
+   - `zero_weight_pick="first"` now reproduces his fallbacks for that rule
+     too.
+   - The default `"uniform"` path is unchanged, and no stored run used
+     `"first"` with that rule.
+3. **Selection curvature is not a model parameter.** The extensions
+   (curvature, partial lottery, blended fitness, smoothed visibility,
+   sabbaticals, noisier PhDs, random birth tile, the $t = 400$ shock, the
+   `M2` bridge) are parked in `P-0015`. The pure lottery stays in the model
+   as `uniform`.
+4. **Standard procedure** (A4): $N = 50$, mutation SD 0.1, $U(0, 1)$
+   founders, `random_cells` refill as the provisional standard.
+   - It is binding as `ADR-0008`, with its grounds in `CONT9`.
+   - It departs from the protocol of `paper_darwinian_v1` ($N = 20$, SD 0.02
+     and 0.05, no refill).
+5. **Manuscripts.** `drafts/paper_darwinian_v1` is the main storyline.
+   `drafts/article_latex_files/` is legacy and may be deleted after about
+   ten days. Its figure scripts stay, because live scripts import their
+   helpers.
+6. **One folder** (A5).
+   - `scripts/darwinian_curiosity/` is deleted; commit `499a930` holds it,
+     and `scripts/evolution/legacy_darwinian.py` loads it for the checks.
+   - `scripts/evolution/README.md` maps Jakob's fitness names to
+     `SelectionModel`.
+
+**Flagged for Jakob (`ADR-0004`):**
+- the deletion of his folder;
+- junior noise leaving the paradigm;
+- his extensions parked as `P-0015`;
+- the standard procedure replacing his paper's protocol;
+- `paper_darwinian_v1` needing a rerun or historical labels (`P-0015`,
+  "What depends on the rulings").
 
 ---
 

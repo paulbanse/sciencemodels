@@ -16,8 +16,9 @@ behaviour spawns an ADR, which cites the proposal in `Spawned:`. Naming:
 | P-0008 | Path D v2: stock-level epistemic destruction and normalized superstar counterforce (`typology_v2`) | strategic | open (companion paper track) | co-Admirals |
 | P-0010 | Path B v3: post-project link dissolution hazard and shift-based Gate 2 evaluation (`path_b_probe_v3`) | operative | open (flagship collaboration track) | co-Admirals |
 | P-0012 | Evolutionary curiosity selection: heritable curiosity, prestige x visibility supervisor choice, Gaussian refill (`CONT8` storyline, `IE-0008`; first look `evolution_v1`) | strategic / operative | exercised (awaiting ruling on whether the `CONT8` story holds) | Paul |
-| P-0013 | Develop `ADR-0007`: canonical downstream constructs — Selection Fitness ($W_a$, renaming $\beta \to \omega$), Tier `M2` Dyadic Utility ($U_{ij}$), and External Evaluation ($M_{\text{local}}, M^*$, flow & alignment reporters) | strategic / operative | open (awaiting co-Admiral rulings on Modules A–C) | co-Admirals |
+| P-0013 | Develop `ADR-0007`: canonical downstream constructs — Selection Fitness ($W_a$, renaming $\beta \to \omega$), Tier `M2` Dyadic Utility ($U_{ij}$), and External Evaluation ($M_{\text{local}}, M^*$, flow & alignment reporters) | strategic / operative | open (Module A partly ruled by Paul 2026-12-14: evolution lines fused, standard procedure, curvature out; Jakob's concurrence pending; Modules B–C awaiting rulings) | co-Admirals |
 | P-0014 | Synchronize reference flow ($\bar{k}$ / $\bar{v}$) to eliminate the 1-agent intra-step lag and restore exact `structural`-vs.-`equal_split` bit-identity on `prestige_visibility` | operative | open (awaiting ruling: Option 1 Phase-8 snapshot vs. Option 2 Phase-2 exact $\bar{v}(t)$) | co-Admirals |
+| P-0015 | Extensions of the evolutionary selection paradigm parked from the `darwinian_curiosity` line: curvature, partial lottery, blended fitness, smoothed visibility, sabbaticals, noisier PhDs, random birth tile, paradigm shock, `M2` bridge (port / historical / drop) | operative | open (awaiting a ruling per extension) | co-Admirals |
 
 ## Executed Proposals (`proposals/executed/`)
 

@@ -106,7 +106,8 @@ def maximin_tile(size: int, positions: list[tuple[int, int]]) -> tuple[int, int]
 
     Ties go to the larger mean distance, then to the first ``(x, y)``. No
     random draw. Same rule as ``choose_shock_center`` in
-    ``scripts/darwinian_curiosity/run_v2_paradigm_shock.py``.
+    ``scripts/darwinian_curiosity/run_v2_paradigm_shock.py`` (folder fused
+    into ``scripts/evolution/`` on 2026-12-14; commit ``499a930`` holds it).
     """
     pos = np.asarray(positions, dtype=np.int64)
     xs = np.arange(size)[:, None, None]

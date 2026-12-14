@@ -59,6 +59,17 @@ and the trajectory record) now lives, unchanged, in
   stays bit-identical).
   Each record also carries ``explored_percentage`` and
   ``corr_prestige_ideal_merit`` (ADR-0005 measurement rule).
+
+2026-12-14, later (Paul: fuse the two evolution folders into one).
+``scripts/darwinian_curiosity/`` (Jakob's ``DarwinianModel`` line) is fused
+into this folder and deleted.  ``SelectionModel`` reproduces his Part A at
+every arm (``check_darwinian_fusion.py``).  His class stays loadable from git
+history for that check (``legacy_darwinian.py``).  His extensions (selection
+curvature, partial lottery, blended fitness, smoothed visibility,
+sabbaticals, noisier PhDs, random birth tile, the t = 400 shock, the M2
+bridge) are parked in ``AdmiralsLog/proposals/P-0015``.  His junior
+perception noise is not part of the paradigm and was not carried over.
+``BASELINE`` below is the standard procedure (``ADR-0008``; grounds in ``CONT9``).
 """
 from __future__ import annotations
 
@@ -74,8 +85,13 @@ for _p in (REPO, RG_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from sciencemodels import landscapes as L  # noqa: E402
 from sciencemodels.agents import Scientist  # noqa: E402
-from sciencemodels.model import MyModel  # noqa: E402
+from sciencemodels.model import (  # noqa: E402
+    CANONICAL_TAU_MAX,
+    CANONICAL_VANISHING_FACTOR,
+    MyModel,
+)
 from run_refill_gaussian import GaussianRefillModel  # noqa: E402  read-only reuse
 
 SUPERVISOR_RULES = ("prestige", "prestige_x_visibility", "visibility", "uniform")
@@ -92,6 +108,53 @@ PRESTIGE_STOCKS = ("prestige", "prestige_vanishing", "prestige_visibility",
 #: ``prestige_vanishing``.
 VANISHING_COPIES = {"prestige_visibility_vanishing": "prestige_visibility"}
 HIST_BINS = np.linspace(0.0, 1.0, 11)  # ten curiosity bins for the trajectory
+
+#: Standard procedure for simulations of the evolutionary line (Paul,
+#: 2026-12-14; ``ADR-0008``, grounds in ``AdmiralsLog/contributions/CONT9``):
+#: N = 50 held constant by ADR-0003 ``fixed_span`` turnover (one arrival per
+#: career slot, ``g = N / tau_max``), founders c ~ U(0, 1), heritable
+#: curiosity with mutation SD 0.1, and the ``random_cells`` refill with one
+#: tile per step (provisional: the refill mode is not settled under
+#: ADR-0005).  The selection rule (``supervisor_rule``,
+#: ``fitness_prestige_stock``), the landscape, the seed and the horizon
+#: (``step_limit``) are the arms of each experiment, not part of it.
+BASELINE_N = 50
+BASELINE = {
+    "n_agents": BASELINE_N,
+    "epsilon": 0.1,
+    "harvest": 0.02,
+    "grid_size": 20,
+    "use_distance": True,
+    "vanishing_factor_for_prestige": CANONICAL_VANISHING_FACTOR,
+    "use_visibility_reward": True,
+    "knowledge_normalization": "share",
+    "prestige_accrual": "harvested",
+    "entry_prestige_stock": "prestige",
+    "dyadic_mode": "off",
+    "exit_mode": "fixed_span",
+    "tau_max": CANONICAL_TAU_MAX,
+    "agent_generation_time": BASELINE_N / CANONICAL_TAU_MAX,
+    "agent_generation_function": L.uniform,
+    "initial_curiosity": 0.5,
+    "inherit_curiosity": True,
+    "mutation_sd": 0.1,
+    "refill_mode": "random_cells",
+    "refill_n_cells": 1,
+}
+
+
+def baseline_params(**overrides) -> dict:
+    """``BASELINE`` with ``overrides``; a new ``n_agents`` rescales the entry rate.
+
+    The entry rate follows N (``g = N / tau_max``) unless
+    ``agent_generation_time`` is overridden too, so turnover stays one
+    arrival per career slot.
+    """
+    p = dict(BASELINE)
+    p.update(overrides)
+    if "n_agents" in overrides and "agent_generation_time" not in overrides:
+        p["agent_generation_time"] = p["n_agents"] / p["tau_max"]
+    return p
 
 
 class CuriositySelectionMixin:
@@ -184,6 +247,18 @@ class CuriositySelectionMixin:
         )
         p_norm = prestige / prestige.mean() if prestige.mean() > 0.0 else ones
         v_norm = visibility / visibility.mean() if visibility.mean() > 0.0 else ones
+        if self.zero_weight_pick == "first":
+            # DarwinianModel's ``vis_x_prestige`` fallbacks (fusion check,
+            # 2026-12-14): with no prestige yet it draws on attention alone,
+            # and with no attention either -- the set-up spawn, before any
+            # visibility exists -- it takes the first agent.  The "uniform"
+            # branch below keeps the stored runs' rule.
+            if not visibility.sum() > 0.0:
+                return fallback
+            if not prestige.mean() > 0.0:
+                return v_norm
+            weights = p_norm * v_norm
+            return weights if weights.sum() > 0.0 else v_norm
         weights = p_norm * v_norm
         if not np.all(np.isfinite(weights)) or weights.sum() <= 0.0:
             return fallback
@@ -333,11 +408,13 @@ class SelectionModel(CuriositySelectionMixin, MyModel):
     ``refill_peak_sigma`` and ``refill_peak_placement`` go to ``MyModel``.
 
     ``zero_weight_pick="first"`` makes the step-0 spawn draw the first roster
-    agent, as ``MyModel`` and ``DarwinianModel`` do.  With it, ``refill_mode="off"``,
-    ``supervisor_rule="prestige"`` and ``fitness_prestige_stock=F`` (a stock of
-    the model's own) reproduce ``DarwinianModel(fitness=F, alpha=1, p_reloc=0,
-    epsilon_junior=None, r_spawn="exact")`` bit for bit
-    (``check_adr0005_equivalence.py``).
+    agent, as ``MyModel`` and ``DarwinianModel`` do.  With it and
+    ``refill_mode="off"``, the model reproduces Jakob's ``DarwinianModel``
+    at every Part A arm (fitness name map in ``check_darwinian_fusion.py``)
+    with his extensions switched off.
+
+    ``SelectionModel(**baseline_params(supervisor_rule=..., ...))`` runs the
+    standard procedure (``BASELINE``).
     """
 
     def __init__(

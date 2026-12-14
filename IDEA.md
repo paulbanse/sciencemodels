@@ -135,8 +135,8 @@ here.
   pinned fault; a DE for an abandoned approach; an IE for a captured idea; a
   UE for a parked strategic item; a P for a route or direction awaiting the
   owner's ruling; an archive move when a first-level document is superseded.
-- Ids are consecutive and never reused; counters currently: next ADR-0007,
-  BUG-0008, CONT9, DE-0001, IE-0012, UE-0009, P-0015.
+- Ids are consecutive and never reused; counters currently: next ADR-0009 (ADR-0007
+  reserved for `P-0013`), BUG-0008, CONT10, DE-0001, IE-0012, UE-0009, P-0016.
 - Every session leaves one entry in `AdmiralsLog/logs/<YYYY-MM>.md`
   (append-only).
 

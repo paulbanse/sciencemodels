@@ -12,3 +12,4 @@ is authoritative.
 | ADR-0004 | Co-Command: Two Admirals (Jakob Kapeller & Paul Banse) | accepted |
 | ADR-0005 | Canonical refill modes (stock-conserving open-endedness specification) | accepted |
 | ADR-0006 | Main theoretical construct definitions: Perceived Tile Merit (Module 1) & Reward / Prestige Generation (Module 2) | accepted |
+| ADR-0008 | Standard simulation procedure for the evolutionary selection line ($N = 50$, `random_cells` refill, mutation SD 0.1, $U(0, 1)$ founders) | accepted |

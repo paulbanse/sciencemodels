@@ -6,6 +6,16 @@ project: sciencemodels
 
 # `drafts/article_latex_files/`: LaTeX skeleton for Research Policy
 
+> **Legacy (Paul, 2026-12-14).** The main storyline is
+> `drafts/paper_darwinian_v1.md`. This folder may be deleted after about
+> ten days. The scripts that build its figures stay for now:
+>
+> - `run_article_figures.py` and `plot_article_figures.py` in
+>   `scripts/evolution/` also supply the world settings, process helpers and
+>   plot style of live scripts (`run_refill_screen.py`,
+>   `check_adr0005_equivalence.py`, the founder-range drivers and analyses);
+> - deleting them first needs those helpers moved.
+
 An empty manuscript skeleton set up for *Research Policy* (Elsevier). It
 holds a dummy title and placeholders only, with no article text. Every
 placeholder prints in red as `[...]`, so nothing unwritten slips into a

@@ -89,3 +89,14 @@ main goal moves to the `CONT8` storyline.
    A matched pair of runs should first settle the two disagreements:
    `prestige_visibility` fitness, and noisier PhDs (see `CONT8` §5).
 
+   *Update, 2026-12-14 (later still; Paul's rulings, Jakob's concurrence
+   pending under `ADR-0004`):*
+   - one implementation: `scripts/evolution/` (`SelectionModel`);
+     `scripts/darwinian_curiosity/` is deleted (commit `499a930` holds it);
+   - one manuscript: `paper_darwinian_v1`; `drafts/article_latex_files/` is
+     legacy;
+   - standard procedure: $N = 50$, mutation SD 0.1, $U(0, 1)$ founders,
+     refill `random_cells` (provisional; `ADR-0008`, grounds in `CONT9`);
+   - the `prestige_visibility` disagreement is mostly $N$ (refill screen).
+     The noisier-PhD one is still open: `P-0015` E6, matched pair.
+

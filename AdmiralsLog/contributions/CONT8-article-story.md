@@ -45,7 +45,7 @@ And we round up talking about additional thing that could change a bit the resul
 
 - **PhD grant lottery ($\alpha = 0$): clear winner.** Fully arrests collapse on both landscapes ($\Delta \bar{c} \approx +0.35$, restoring $\bar{c} \approx 0.57$ / $0.54$, 95% CIs exclude zero) and improves harvest by $+0.02$ / $+0.09$ with no efficiency trade-off. Damped lottery ($\alpha = 0.5$) recovers roughly half the drift.
 - **Sabbatical shocks (`p_reloc = 0.02`): landscape-conditional.** Helps on `noisypr5` ($\Delta \bar{c} = +0.17$, CI excludes zero), null on `mgstd5` under `visibility`, and *backfires* on `mgstd5` under `vis_x_prestige` ($\Delta \bar{c} = -0.08$).
-- **Retention $\gamma \in \{0.5, 1.0\}$ & junior noise ($\epsilon = 0.30$ for tenure $< 20$, random spawn): nulls** on curiosity drift (random spawn shifts alignment $+0.096$ on `mgstd5` vs. $-0.049$ on `noisypr5`).
+- **Retention $\gamma \in \{0.5, 1.0\}$ & junior noise ($\epsilon = 0.30$ for tenure $< 20$, random spawn): nulls** *(2026-12-14, Paul: junior perception noise is not part of the paradigm and was removed from the code; this result stands only as history, `P-0015`)* on curiosity drift (random spawn shifts alignment $+0.096$ on `mgstd5` vs. $-0.049$ on `noisypr5`).
 - **High mutation ($\sigma_c = 0.15$): not a rescue** — under `vis_x_prestige` on `mgstd5`, it *worsens* drift ($\Delta \bar{c} = -0.097$, sub-cliff share $+23$ pp).
 
 ### 3. Follow-Up Stress Tests Completed (`darwinian_v2_smoothed_beta` & `darwinian_v2_paradigm_shock`, 2026-12-12)
@@ -165,3 +165,16 @@ map after every step (`scripts/evolution/check_adr0005_equivalence.py`).
 The two lines therefore differ only in their settings, not in their code.
 The refill screen (`output/reports/refill_screen_v1.md`) varies refill, $N$
 and landscape on this common engine.
+
+**One folder (2026-12-14, later; Paul).**
+- **Code.** `scripts/darwinian_curiosity/` is fused into
+  `scripts/evolution/` and deleted; commit `499a930` holds it.
+  `check_darwinian_fusion.py` extends the equivalence to every Part A arm.
+  Jakob's extensions are parked in `P-0015`. Junior perception noise is
+  removed from the paradigm.
+- **Standard procedure** (`ADR-0008`; grounds in `CONT9`): $N = 50$,
+  mutation SD 0.1, $U(0, 1)$ founders, `random_cells` refill (provisional).
+- **Manuscript.** `paper_darwinian_v1` is the main storyline, and
+  `drafts/article_latex_files/` is legacy. The paper's protocol ($N = 20$,
+  SD 0.02 and 0.05, no refill) therefore needs a rerun at the standard
+  procedure (`P-0013` Module A, `P-0015`).
