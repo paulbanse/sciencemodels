@@ -10,3 +10,5 @@ backlog. `IDEA.md` (repository root) is authoritative.
 | UE-0001 | Author $\times$ step panel reconstruction for Markov C club-closure moments ($0.3995$ retention / $0.0619$ entry) | unexplored |
 | UE-0002 | Strevens (2003) priority-rule (winner-take-all) vs. proportional co-harvest sharing (`knowledge_normalization="share"`) | unexplored |
 | UE-0003 | Endogenous supervision capacity and mentorship congestion caps to curb dynastic mega-clusters | unexplored |
+| UE-0004 | Population size ($N = 20$) in the evolutionary curiosity loop: drift against selection, density | unexplored |
+| UE-0005 | Open items if the `CONT8` storyline becomes the article (Paper v3.5 relation, setups, solutions and robustness under evolution, positioning, venue, housekeeping) | unexplored |

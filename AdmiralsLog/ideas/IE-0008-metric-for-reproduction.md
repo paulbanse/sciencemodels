@@ -9,7 +9,8 @@ status: idea
 
 - **Status:** idea
 - **Date:** 2026-11-24
-- **Related:** 
+- **Related:** `AdmiralsLog/contributions/CONT8-article-story.md`
+- **Spawned:** `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md` (2026-12-07)
 
 ## The idea
 
