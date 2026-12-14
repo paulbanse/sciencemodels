@@ -10,7 +10,7 @@ project: "sciencemodels"
 - **Date:** 2026-12-14
 - **Supersedes:** ad-hoc construct naming (`novelty`, `visibility`, `visibility_used`, `reward`, `prestige_weight_in_visibility`), legacy linear distance blending (`d_eff(w)`), unnormalized `prestige_visibility`, and erroneous `prestige_accrual="post_tile"` in `sciencemodels/agents.py`
 - **Related:** `IDEA.md`, `docs/merit_and_reward_constructs.md`, `docs/conceptual_degrees_of_freedom.md`, `drafts/figures/step_anatomy.tex`, `drafts/figures/perceived_merit_hierarchy.tex`, `drafts/figures/reward_prestige_hierarchy.tex`, `AdmiralsLog/unexplored/UE-0006-perceived-merit-functional-forms.md`, `AdmiralsLog/unexplored/UE-0007-pairwise-gravity-visibility.md`, `AdmiralsLog/unexplored/UE-0008-contemporary-revaluation-of-past-rewards.md`, `AdmiralsLog/ideas/IE-0010-team-synergy-and-collaborative-credit.md`, `AdmiralsLog/ideas/IE-0011-matthew-effect-prestige-skewed-credit.md`, `AdmiralsLog/bugs/BUG-0007-stale-typology-gate-and-clock-copy.md`, `output/reports/perceived_merit_forms_v1.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`
-- **Spawned:** Module 1 implementation in `sciencemodels/agents.py` + `tests/test_perceived_merit.py` (completed & verified 2026-12-14); `UE-0006` 8,640-run validation sweep (`output/reports/perceived_merit_forms_v1.md`); `UE-0007`, `UE-0008`, `IE-0010`, `IE-0011`; Module 2 code alignment pass (`sciencemodels/agents.py`, `sciencemodels/model.py`); future `ADR-0007` covering downstream selection fitness ($W_a$), dyadic utility ($U_{ij}$), and external evaluation benchmarks ($M_{\text{local}}, M^*$)
+- **Spawned:** Module 1 implementation in `sciencemodels/agents.py` + `tests/test_perceived_merit.py` (completed & verified 2026-12-14); Module 2 implementation in `sciencemodels/agents.py`, `sciencemodels/model.py`, `tests/test_prestige_generation.py`, and `docs/merit_and_reward_constructs.md` v1.3 (completed 2026-12-14); `UE-0006` 8,640-run validation sweep (`output/reports/perceived_merit_forms_v1.md`); `UE-0007`, `UE-0008`, `IE-0010`, `IE-0011`; future `ADR-0007` covering downstream selection fitness ($W_a$), dyadic utility ($U_{ij}$), and external evaluation benchmarks ($M_{\text{local}}, M^*$)
 
 ## Context
 
@@ -218,18 +218,30 @@ with canonical decay retention $\gamma_{\text{van}} = 0.5^{1/10} \approx 0.9330$
    `compute_all_rewards` as thin wrapper) and verified by `tests/test_smoke.py`
    and `tests/test_perceived_merit.py` (exact bit-identity at $\delta \in \{0, 1\}$).
    Pre-existing typology copy drift is tracked separately as `BUG-0007`.
-2. **Module 2 (pending code pass):** Implement in a dedicated follow-up pass:
-   - Delete (or hard-error on) `prestige_accrual = "post_tile"`.
-   - Normalize $v_a(t)$ by $\bar{v}(t) = h \cdot \bar{k}$ inside
-     `prestige_visibility` (noting that `prestige_visibility` numerical values
-     will shift intentionally from the broken unnormalized scale; update smoke
-     canaries explicitly if any check reads `prestige_visibility`, while keeping
-     objective `prestige` and `prestige_vanishing` dynamics bit-identical!).
-   - Add the 4th stock `prestige_visibility_vanishing` ($P^{\text{perc},\text{van}}_a$)
-     to `Scientist`, initialized to `0.0` and updated alongside the other three
-     stocks in `increase_prestige()`.
-   - Re-anchor `docs/merit_and_reward_constructs.md` (v1.3) and run
-     `scripts/cdf_reanchor/reanchor_cdf_refs.py` after Module 2 lands.
+2. **Module 2 (implemented 2026-12-14):** Landed in
+   `sciencemodels/agents.py` and `sciencemodels/model.py`:
+   - `prestige_accrual="post_tile"` now raises a clear `ValueError` citing
+     Module 2.1; only `"harvested"` is accepted and the dead branch is gone
+     from `Scientist.step()`.
+   - The perceived flow is scale-normalized by
+     $\bar{v}(t) = h\bar{k}(t)$, with an exact `0.0` return when
+     $\bar{v} \le 0$. `prestige_visibility` values moved intentionally from
+     the broken raw scale; the two Module 1 smoke digests were updated
+     explicitly (`c625cd…`/`f8ebc7…` → `f04619…`/`5afd44…`), while the
+     objective `prestige`/`prestige_vanishing` stocks and movement trajectory
+     stayed bit-identical.
+   - The 4th stock `prestige_visibility_vanishing`
+     ($P^{\text{perc},\text{van}}_a$) is initialized to exactly `0.0` and
+     updated with the other three cells in `increase_prestige()`.
+   - `entry_prestige_stock` and `dyadic_visibility_stock` accept the new
+     stock; no new model datacollector reporters were added, so
+     `io.build_report()` and the pinned report-key set stay stable.
+   - Verified by `tests/test_smoke.py`, `tests/test_perceived_merit.py` and
+     the new `tests/test_prestige_generation.py`.
+   - `docs/merit_and_reward_constructs.md` re-anchored to v1.3;
+     `scripts/cdf_reanchor/reanchor_cdf_refs.py` reports the remaining
+     pre-existing catalogue drift (55 re-anchored, 50 moved-module, 83 failed
+     checks) as a separate maintenance item, not a Module 2 regression.
 3. **Future `ADR-0007`:** Downstream selection fitness ($W_a$, including
    renaming Darwinian `beta_blend`), Tier `M2` dyadic collaborator utility
    ($U_{ij}$), and external evaluation benchmarks ($M_{\text{local}}, M^*$).
