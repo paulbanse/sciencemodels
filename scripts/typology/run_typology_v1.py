@@ -183,7 +183,7 @@ def agent_finals(m, gamma, kappa, curiosity, g_entry, seed):
             gamma=gamma, kappa=kappa, curiosity=curiosity,
             g_entry=g_entry, seed=seed,
             agent_id=a.unique_id, is_newcomer=bool(a.is_newcomer),
-            age=int(a.age),
+            age=float(a.age),  # ADR-0003 clock: half-year steps (BUG-0007)
             prestige=float(a.prestige),
             prestige_vanishing=float(a.prestige_vanishing),
             prestige_visibility=float(a.prestige_visibility),

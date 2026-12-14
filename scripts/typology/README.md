@@ -44,6 +44,16 @@ the gates ran (re-run `--gates-only` then).
 - Newborn interception defines the mangled name
   `_MyModel__generate_new_agents` explicitly (a normally named override is
   silently invisible to `MyModel.end_loop_update`).
+- Since BUG-0007 (2026-12-14):
+  - Destruction overrides only the candidate branch of
+    `Scientist.perceived_intrinsic_merit`. It keeps the unclamped product
+    (report pin D5), and `Scientist.step` (ADR-0003 clock, accrual) is the
+    parent's own.
+  - All three construction sites are copied (founders, scheduled newborns,
+    age-hazard replacements via `_spawn_one_from_roulette`). Replacements
+    carry the counterforce stamp; this is inert at `exit_mode="none"`.
+  - `source_canary` compares every copied method with its parent on the AST.
+    Any code change in the core fails it and names the method to re-derive.
 - Model-internal only, NOT calibrated (owner ruling 2026-11-13).
 
 ## Artefacts

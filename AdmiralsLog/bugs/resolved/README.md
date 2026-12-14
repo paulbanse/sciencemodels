@@ -12,3 +12,4 @@ is authoritative.
 | BUG-0004 | Dead incrPrestige definition swallowed by comment on agents.py distance line | resolved (2026-11-14) |
 | BUG-0005 | bulk_runner setup comment places the 6-Gaussian preset wrongly | resolved (2026-11-14) |
 | BUG-0006 | Unscored step-t newborns (ideal_Merit=0) distort correlation_reporter | resolved (2026-11-19) |
+| BUG-0007 | Stale typology gate: source canary count and ADR-0003 clock copy drift | resolved (2026-12-14) |
