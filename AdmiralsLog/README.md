@@ -13,8 +13,8 @@ and its register, what happened (`logs/`), and what is retired
 
 | Document | Purpose | Status | Supersedes |
 | --- | --- | --- | --- |
-| `workplan_2026_12.md` (`.pdf`) | Consolidated December 2026 workplan (`ADR-0006`, `ADR-0007` closing points, `CONT9`, `P-0015`, `IE-0010`–`IE-0012`, and Paul's Next To-Dos) | live | `archive/workplan_2026_11.md` |
+| `workplan_2026_12.md` (`.pdf`) | Consolidated December 2026 workplan (`ADR-0006` & `ADR-0008`, `ADR-0007` closing points, `CONT9`/`CONT10`, `P-0015`/`P-0016`, `IE-0010`–`IE-0012`, and Paul's Next To-Dos) | live | `archive/workplan_2026_11.md` |
 
 ## Register counters
 
-Next ids: ADR-0008, BUG-0008, CONT10, DE-0001, IE-0013, UE-0009, P-0016.
+Next ids: ADR-0009, BUG-0008, CONT11, DE-0001, IE-0013, UE-0009, P-0017.

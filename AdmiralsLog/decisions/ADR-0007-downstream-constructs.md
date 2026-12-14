@@ -9,7 +9,7 @@ project: "sciencemodels"
 - **Status:** in development (Module A §§A.1–A.2, `P-0014` Phase-2 synchronization, Module B `B2`/`B3`, and Module C anchored 2026-12-14; only §A.3 joint consolidation & `B4` remain open for co-Admiral Paul before closing `ADR-0007`)
 - **Date:** 2026-12-14
 - **Supersedes:** default `entry_prestige_stock="prestige"` for canonical Tier `M1` runs (historical replay via explicit kwarg), separate ad-hoc `beta_blend` / `v_stock` fitness definitions, and raw (unnormalized-$V$) visibility input inside `prestige_visibility` once accepted and aligned
-- **Related:** `IDEA.md`, `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/decisions/accepted/ADR-0004-two-admirals-co-command.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/proposals/P-0013-adr0007-downstream-constructs.md`, `AdmiralsLog/proposals/P-0014-synchronize-reference-flow-and-equal-split.md`, `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`, `output/reports/pvis_renorm_check_v1.md`, `docs/merit_and_reward_constructs.md`
+- **Related:** `IDEA.md`, `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/accepted/ADR-0008-standard-evolutionary-run.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/decisions/accepted/ADR-0004-two-admirals-co-command.md`, `AdmiralsLog/decisions/accepted/ADR-0003-time-scale-anchoring.md`, `AdmiralsLog/proposals/P-0013-adr0007-downstream-constructs.md`, `AdmiralsLog/proposals/P-0014-synchronize-reference-flow-and-equal-split.md`, `AdmiralsLog/proposals/P-0015-evolution-extensions.md`, `AdmiralsLog/proposals/P-0012-evolutionary-curiosity-selection.md`, `AdmiralsLog/contributions/CONT9-refill-screen-and-standard-procedure.md`, `AdmiralsLog/contributions/CONT10-updated-key-figures-v2.md`, `output/reports/pvis_renorm_check_v1.md`, `docs/merit_and_reward_constructs.md`
 - **Spawned:** - *(implementation pass & 3rd companion TikZ plate `drafts/figures/selection_dyadic_eval_hierarchy.tex` once accepted)*
 
 ## Context
@@ -117,13 +117,19 @@ $$r_a(t;\,\{\theta_e\}) \;=\; \frac{1}{|E|}\sum_{e \in E} \big(\tilde{v}_a(t)\bi
 **Mixed-lottery selection law (applies on top of $W^{(\gamma)}_a$):**
 $$p_a \;=\; (1 - f_{\text{lot}})\,\frac{\big(W^{(\gamma)}_a\big)^{\alpha}}{\sum_{j \in S} \big(W^{(\gamma)}_j\big)^{\alpha}} \;+\; \frac{f_{\text{lot}}}{N}.$$
 
-### A.3 Open Items in Module A (Open for Co-Admiral Paul, `ADR-0004`)
+### A.3 Open Items in Module A (Joint Co-Admiral Reconciliation with `ADR-0008` & `P-0015`, `ADR-0004`)
 
-- Canonical baseline mutation SD $\sigma_c$ (`0.02 / 0.05` in
-  `scripts/darwinian_curiosity/` vs. `0.10` in `scripts/evolution/`) and
-  founder curiosity distribution (`U(0, 1)` vs. homogeneous).
-- Code consolidation of `scripts/darwinian_curiosity/` and `scripts/evolution/`
-  onto the single unified §A.2 operator.
+- Paul accepted `ADR-0008` (2026-12-14, `b4656d0`), fusing `scripts/darwinian_curiosity/`
+  into `scripts/evolution/SelectionModel` with standard baseline $N = 50$,
+  `random_cells`, mutation SD $\sigma_c = 0.10$, and $U(0, 1)$ founders, and
+  parking Jakob's extensions (curvature $\alpha$, mixed lottery $f_{\text{lot}}$,
+  blended fitness $\omega$, smoothed visibility, sabbaticals, paradigm shock,
+  `M2` bridge) in `P-0015-evolution-extensions.md`.
+- Remaining joint alignment before closing `ADR-0007`: reconcile `ADR-0008`'s
+  `SelectionModel` defaults (`entry_prestige_stock`, $\sigma_c = 0.10$, and the
+  `P-0015` extension dispositions) with §A.1 (`prestige_vanishing`) and §A.2's
+  unified Flow-First operator (note `CONT10` independently confirms how sharply
+  `N = 50` strengthens evolutionary results).
 
 ---
 

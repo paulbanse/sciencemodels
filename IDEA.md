@@ -135,8 +135,8 @@ here.
   pinned fault; a DE for an abandoned approach; an IE for a captured idea; a
   UE for a parked strategic item; a P for a route or direction awaiting the
   owner's ruling; an archive move when a first-level document is superseded.
-- Ids are consecutive and never reused; counters currently: next ADR-0008,
-  BUG-0008, CONT10, DE-0001, IE-0013, UE-0009, P-0016.
+- Ids are consecutive and never reused; counters currently: next ADR-0009,
+  BUG-0008, CONT11, DE-0001, IE-0013, UE-0009, P-0017.
 - Every session leaves one entry in `AdmiralsLog/logs/<YYYY-MM>.md`
   (append-only).
 
@@ -148,5 +148,5 @@ here.
 - `requirements.txt` exact pins for `joblib` and `pandas` should be
   regenerated from the host environment (currently `>=` floors).
 - Model-level caveats (time-scale mapping, identifiability, the soft empirical
-  wedge) are tracked in `AdmiralsLog/way_forward.md` and deliberately not duplicated
+  wedge) are tracked in `AdmiralsLog/workplan_2026_12.md` (and archived `AdmiralsLog/archive/way_forward.md`) and deliberately not duplicated
   here.

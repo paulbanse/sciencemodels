@@ -1,5 +1,5 @@
 ---
-title: "CONT9 - Updated Key Figures 2.0: Paper 1 & Paper 2 Recalculation under ADR-0006 & ADR-0007 (N = 20 vs. N = 50, Depletable vs. Random Refill)"
+title: "CONT10 - Updated Key Figures 2.0: Paper 1 & Paper 2 Recalculation under ADR-0006 & ADR-0007 (N = 20 vs. N = 50, Depletable vs. Random Refill)"
 author: "Jakob Kapeller & Antigravity"
 date: "2026-12-14"
 tags: [contribution, key-figures-v2, adr-0006, adr-0007, p-0014, random-cells, darwinian, n20-vs-n50]
@@ -9,7 +9,7 @@ project: "sciencemodels"
 - **Source:** Owner request (2026-12-14: compile Updated Key Figures 2.0 comparing `N = 20` and `N = 50` on every recalculated figure under both depletable `off` and stock-conserving `random_cells`, diagnose the `P2_Fig3` peer-evaluation shift, and record `ADR-0007` Module C promotion alongside open items for co-Admiral Paul)
 - **Date:** 2026-12-14
 - **Model Tiers:** `M0`, `M1` (`fixed_span` & `age_hazard_staggered`), `M2` (`logit` dyadic with `B2` & `B3`), `M1-Evo` (unified `ADR-0007` §A.2 evolutionary loop)
-- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/ADR-0007-downstream-constructs.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/proposals/P-0014-synchronize-reference-flow-and-equal-split.md`, `scripts/adr0007_recalc/`, `data/adr0007_recalc_v1/`, `data/adr0007_recalc_v1_n50/`, `drafts/paper_sketch_v1.md`, `drafts/paper_darwinian_v1.md`
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md`, `AdmiralsLog/decisions/ADR-0007-downstream-constructs.md`, `AdmiralsLog/decisions/accepted/ADR-0008-standard-evolutionary-run.md`, `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/contributions/CONT9-refill-screen-and-standard-procedure.md`, `AdmiralsLog/proposals/P-0014-synchronize-reference-flow-and-equal-split.md`, `scripts/adr0007_recalc/`, `data/adr0007_recalc_v1/`, `data/adr0007_recalc_v1_n50/`, `drafts/paper_sketch_v1.md`, `drafts/paper_darwinian_v1.md`
 - **Spawned:** Remaining two `ADR-0007` closing questions for co-Admiral Paul (`§A.3` evolutionary consolidation & $\sigma_c$; Module B `B4` spatial closeness transforms)
 
 > **STATUS: MODEL-INTERNAL, NOT CALIBRATED** (owner ruling, 2026-11-13). All numbers below are recomputed directly from **10,612 isolated simulation runs** (`5,306` runs at $N = 20$ in `data/adr0007_recalc_v1/` + `5,306` runs at $N = 50$ in `data/adr0007_recalc_v1_n50/`, `0` failures, max `random_cells` stock conservation error $\le 6.88 \times 10^{-15}$). No file under `sciencemodels/` was modified.
@@ -286,5 +286,5 @@ Following the 2026-12-14 review (`AdmiralsLog/decisions/ADR-0007-downstream-cons
   - **Module B (`B2` & `B3`):** Active peer-view status stock `prestige_visibility_vanishing` ($\gamma = 0.933$) for Tier `M2`, and pre-dyadic `current_local_merit` refresh before `metrics.dyadic_step()`. (`dyadic_visibility_stock` rename remains deferred.)
   - **Module C (`C1`–`C5`, promoted 2026-12-14):** Symmetric 4-stock `prestige_visibility_vanishing` reporters + `docs/conceptual_degrees_of_freedom.md` sync, standardized `cumulative_harvest_flow` / `harvest_success = total_harvest / initial_mass` (`ADR-0005`), and `UE-0006` spatial/behavioral diagnostics (`collapse_index`, $N_{\text{occ}}$, `move_rate`).
 - **Remaining two open points for co-Admiral Paul before accepting `ADR-0007`:**
-  1. **Module A (`§A.3`):** Canonical evolutionary mutation SD $\sigma_c$ (`0.02 / 0.05` vs. `0.10`), founder curiosity distribution, cohort size convention ($N = 20$ vs. $N = 50$ — note how much sharper `P2_Fig3`–`Fig5` become at $N = 50$!), and consolidation of `scripts/darwinian_curiosity/` and `scripts/evolution/` onto the single `§A.2` operator.
+  1. **Module A (`§A.3`):** Reconciling `ADR-0008`'s evolutionary defaults ($N = 50$, `random_cells`, $\sigma_c = 0.10$, $U(0,1)$ founders, fused `scripts/evolution/SelectionModel`) and `P-0015` extensions with `ADR-0007` §A.2's unified Flow-First operator (note how strongly the `N = 50` results here reinforce `ADR-0008`'s $N = 50$ baseline!).
   2. **Module B (`B4`):** Whether to retain and explicitly document the three distinct spatial closeness transforms across layers (globalized-centroid ratio $V_{a,t}$, pairwise partner pull $1/(d+1)$, and linear `"grid"` closeness $1 - d/n$), or unify any of them before closing `ADR-0007`.

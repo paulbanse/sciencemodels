@@ -7,9 +7,9 @@ project: "sciencemodels"
 status: idea
 ---
 
-- **Status:** idea (parked outside canonical `ADR-0006` / `ADR-0007` core; queued for co-Admiral discussion alongside `P-0015` and `IE-0010`/`IE-0011`)
+- **Status:** idea (parked outside canonical `ADR-0006` / `ADR-0007` core; queued for co-Admiral discussion alongside `P-0016` and `IE-0010`/`IE-0011`)
 - **Date:** 2026-12-14
-- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 2 §2.1), `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/proposals/P-0015-making-delta-matter.md`, `AdmiralsLog/ideas/IE-0010-team-synergy-and-collaborative-credit.md`, `AdmiralsLog/ideas/IE-0011-matthew-effect-prestige-skewed-credit.md`, `AdmiralsLog/unexplored/UE-0002-strevens-priority-rule-harvest.md`
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 2 §2.1), `AdmiralsLog/decisions/accepted/ADR-0005-canonical-refill-modes.md`, `AdmiralsLog/proposals/P-0016-making-delta-matter.md`, `AdmiralsLog/ideas/IE-0010-team-synergy-and-collaborative-credit.md`, `AdmiralsLog/ideas/IE-0011-matthew-effect-prestige-skewed-credit.md`, `AdmiralsLog/unexplored/UE-0002-strevens-priority-rule-harvest.md`
 
 ---
 
@@ -17,7 +17,7 @@ status: idea
 
 In the canonical model (`ADR-0006` Module 2.1), every scientist on tile $t$ deterministically extracts exactly $\Delta k_{a,t} = h \cdot M^I_t$ (`h = 0.02`) on every step, and 100% of that harvest is immediately credited as visible scientific output $v_a(t) = \Delta k_{a,t}$. Two side effects follow directly from this determinism:
 
-1. **Artificially smooth careers & near-equal prestige:** In closed cohorts (`M0`, Paper 1 Fig. 6), top-10% prestige stays locked near `0.11–0.13` (`CV(P_van) ≈ 0.12`), far flatter than real Lotka-like scientific productivity distributions — which in turn is a primary reason why prestige weighting $\delta$ inside trendiness $T_{a,t}$ barely diverges from unweighted visibility (`P-0015`).
+1. **Artificially smooth careers & near-equal prestige:** In closed cohorts (`M0`, Paper 1 Fig. 6), top-10% prestige stays locked near `0.11–0.13` (`CV(P_van) ≈ 0.12`), far flatter than real Lotka-like scientific productivity distributions — which in turn is a primary reason why prestige weighting $\delta$ inside trendiness $T_{a,t}$ barely diverges from unweighted visibility (`P-0016`).
 2. **No distinction between *research discovery* and *publication success*:** In real science, private findings do not automatically become public credit. Research is lumpy and stochastic, and **peer review / journal gatekeeping** acts as a stochastic filter: unpublished results stay in the **file drawer**, generating neither prestige nor social visibility.
 
 ---
@@ -63,6 +63,6 @@ Two distinct interpretations of a failed publication should be kept explicit whe
 
 ## 4. Expected Interactions with Existing Model Layers
 
-- **Realistic prestige inequality & `P-0015` ($\delta$ sensitivity):** Both lumpy stochastic harvest (A2) and publication filtering (B1–B3) naturally lift `CV(P)` far above `M0`'s deterministic `0.12` floor, testing whether genuine prestige skew activates $\delta$ inside `ADR-0006` without changing the visibility geometry.
+- **Realistic prestige inequality & `P-0016` ($\delta$ sensitivity):** Both lumpy stochastic harvest (A2) and publication filtering (B1–B3) naturally lift `CV(P)` far above `M0`'s deterministic `0.12` floor, testing whether genuine prestige skew activates $\delta$ inside `ADR-0006` without changing the visibility geometry.
 - **Evolutionary selection (Paper 2 / `ADR-0007` §A.2):** Under **B3** (visibility-biased peer review, $\alpha_2 > 0$), even an *output-only* selection regime ($\omega = 0$) could inherit indirect visibility selection *through the journal gate* — providing an institutional micro-foundation for why $\omega > 0$ emerges endogenously in real science (directly complementing Smaldino & McElreath 2016).
 - **Phase-2 exact mean guard (`P-0014`):** If $p_{\text{hit}}$ or $p^{\text{pub}}$ is very small on a small cohort ($N = 20$), occasional steps may have $\bar{v}(t) = 0$; the `ADR-0006` / `P-0014` zero-guard ($\tilde{v}_a = 0$ when $\bar{v} = 0$) already handles this cleanly without division by zero.

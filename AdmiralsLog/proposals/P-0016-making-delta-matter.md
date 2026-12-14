@@ -1,5 +1,5 @@
 ---
-title: "P-0015 - Making delta matter: Diagnosing and activating the prestige-vs-popularity weight inside Tile Trendiness (Figure 1b)"
+title: "P-0016 - Making delta matter: Diagnosing and activating the prestige-vs-popularity weight inside Tile Trendiness (Figure 1b)"
 author: "Jakob Kapeller (request), Antigravity (analysis & proposal)"
 date: "2026-12-14"
 tags: [proposal, strategic, operative, delta, trendiness, attraction-trias, gravity, superstar, fig1b, adr-0006]
@@ -10,9 +10,9 @@ status: open
 - **Status:** open (awaiting co-Admiral ruling on whether to keep $\delta$-invariance as a robustness finding or activate $\delta$ via one of Options B–D)
 - **Class:** strategic / operative
 - **Date:** 2026-12-14
-- **Spark:** Recalculated Paper 1 Figure 1b (`AdmiralsLog/contributions/CONT9-updated-key-figures-v2.md`, 2026-12-14) confirmed that under canonical `ADR-0006` Cobb--Douglas trendiness $T_{a,t} = V_{a,t}^{1-\delta}\,\Pi_{a,t}^{\delta}$, harvest contours remain strictly vertical across $\delta \in [0, 1]$ (`0.39°–1.38°` tilt at both $N = 20$ and $N = 50$, under both `off` and `random_cells`), raising the question of what $\delta$ actually changes and whether the baseline setup should be adjusted so $\delta$ exerts a substantive effect.
+- **Spark:** Recalculated Paper 1 Figure 1b (`AdmiralsLog/contributions/CONT10-updated-key-figures-v2.md`, 2026-12-14) confirmed that under canonical `ADR-0006` Cobb--Douglas trendiness $T_{a,t} = V_{a,t}^{1-\delta}\,\Pi_{a,t}^{\delta}$, harvest contours remain strictly vertical across $\delta \in [0, 1]$ (`0.39°–1.38°` tilt at both $N = 20$ and $N = 50$, under both `off` and `random_cells`), raising the question of what $\delta$ actually changes and whether the baseline setup should be adjusted so $\delta$ exerts a substantive effect.
 - **Outcome target:** Either (1) explicitly endorse $\delta$-invariance under linear centroid visibility as a substantive robustness result, or (2) adopt a clean, theoretically grounded specification in which $\delta$ distinguishes blind crowd herding ($\delta = 0$) from star-following informational cascades or gerontocratic lock-in ($\delta = 1$).
-- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 1 §§2.2–2.3), `AdmiralsLog/contributions/CONT9-updated-key-figures-v2.md` (§3.2), `AdmiralsLog/contributions/CONT4-inert-and-invariant-degrees-of-freedom.md`, `AdmiralsLog/unexplored/UE-0006-perceived-merit-functional-forms.md`, `AdmiralsLog/unexplored/UE-0007-pairwise-gravity-visibility.md`, `AdmiralsLog/ideas/IE-0011-matthew-effect-prestige-skewed-credit.md`, `sciencemodels/agents.py:229-300`
+- **Related:** `AdmiralsLog/decisions/accepted/ADR-0006-main-construct-definitions.md` (Module 1 §§2.2–2.3), `AdmiralsLog/contributions/CONT10-updated-key-figures-v2.md` (§3.2), `AdmiralsLog/contributions/CONT4-inert-and-invariant-degrees-of-freedom.md`, `AdmiralsLog/unexplored/UE-0006-perceived-merit-functional-forms.md`, `AdmiralsLog/unexplored/UE-0007-pairwise-gravity-visibility.md`, `AdmiralsLog/ideas/IE-0011-matthew-effect-prestige-skewed-credit.md`, `sciencemodels/agents.py:229-300`
 - **Spawned:** — *(optional 2D Figure 1b comparison plate if co-Admirals wish to inspect Options B–D visually before any `ADR-0006` amendment)*
 
 ---
@@ -58,7 +58,7 @@ An isolated 6-seed diagnostic probe (`N = 20`, `H = 200`, `refill = off`; **mode
 ### Option A — Retain Canonical `ADR-0006` Linear Centroid (Null / Robustness Framing)
 
 - **Mechanism:** Keep $V_{a,t}$ and $\Pi_{a,t}$ unchanged; frame Figure 1b's verticality as an intentional **structural result** (*without extreme superstar skew or local gravity, popularity-chasing and prestige-chasing behave identically — only the aggregate social weight $\xi = 1 - \beta$ drives proxy failure*).
-- **Pros:** Zero code churn; preserves exact continuity with `ADR-0006`, `CONT4`, and `CONT9`; drops $\delta$ as a nuisance parameter in Paper 1.
+- **Pros:** Zero code churn; preserves exact continuity with `ADR-0006`, `CONT4`, and `CONT10`; drops $\delta$ as a nuisance parameter in Paper 1.
 - **Cons:** Leaves $\delta$ visually inert in Figure 1b and throughout Paper 1.
 
 ### Option B — Convex "Superstar / Elite" Weighting inside Centroid $\Pi_{a,t}$ (Minimal `ADR-0006` Extension)
