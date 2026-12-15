@@ -227,6 +227,26 @@ class MyModel(mesa.Model):
                 "tau_max must be a positive integer number of steps, got "
                 + repr(tau_max)
             )
+        # BUG-0008: under the age-hazard modes the tenure cap sets the entry
+        # rate.  Every scientist who reaches tau_max is replaced one-for-one
+        # (``_spawn_one_from_roulette``), so the population stays at
+        # n_agents and newcomers arrive at n_agents / tau_max per step on
+        # average.  Scheduled arrivals (agent_generation_time > 0) would come
+        # on top of those replacements and grow the population without
+        # bound, so the combination is refused.
+        if (
+            exit_mode in ("age_hazard_sync", "age_hazard_staggered")
+            and agent_generation_time > 0
+        ):
+            raise ValueError(
+                "exit_mode " + repr(exit_mode) + " sets entry by one-for-one"
+                " replacement at the tenure cap (n_agents / tau_max per step),"
+                " so agent_generation_time must be <= 0 with it, got "
+                + repr(agent_generation_time)
+                + ". Scheduled arrivals on top would grow the population"
+                " (BUG-0008); use exit_mode='fixed_span' to set the entry"
+                " rate directly."
+            )
         self.exit_mode = exit_mode
         self.tau_max = int(tau_max)
         self.use_visibility_reward = use_visibility_reward
@@ -639,7 +659,10 @@ class MyModel(mesa.Model):
         elif self.exit_mode in ("age_hazard_sync", "age_hazard_staggered"):
             # Tenure-cap hazard: every agent at or beyond tau_max retires and
             # is replaced one-for-one from the supervisor roulette.  Sync and
-            # staggered differ only in the founders' initial ages.
+            # staggered differ only in the founders' initial ages.  No
+            # scheduled arrivals run in these modes (``__init__`` refuses
+            # agent_generation_time > 0, BUG-0008), so the population stays
+            # at n_agents.
             due = [
                 a for a in list(self._scientists)
                 if a.tenure_steps >= self.tau_max

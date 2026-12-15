@@ -7,4 +7,3 @@ holds known technical or conceptual dead ends (`DE-####-<slug>.md`).
 
 | BUG | Title | Status |
 | --- | --- | --- |
-| BUG-0008 | [`age_hazard_staggered` with $g > 0$ grows the population instead of holding $N$ constant](BUG-0008-staggered-exit-grows-population.md) | open |

@@ -37,7 +37,7 @@ project: "sciencemodels"
 - **Spawned:** `scripts/adr0009_m1/` (`standard.py`, `probe.py`,
   `run_m1_suite.py`, `plot_m1_figures.py`), `data/adr0009_m1_v1/`,
   `AdmiralsLog/contributions/CONT11-key-figures-under-adr0009.md`,
-  `AdmiralsLog/bugs/BUG-0008-staggered-exit-grows-population.md`
+  `AdmiralsLog/bugs/resolved/BUG-0008-staggered-exit-grows-population.md`
 
 ## Context
 
@@ -161,7 +161,10 @@ Admirals' lines.
     label as a historical result with its protocol.
 - **`age_hazard_staggered`** keeps its growing population in the core model
   (`BUG-0008`). The fix is a code decision on `sciencemodels/` and is not
-  made here.
+  made here. *Update 2026-12-15 (log, second entry):* `BUG-0008` is
+  resolved. The core now refuses the age-hazard modes with $g > 0$, so they
+  hold $N$ constant with entry at $N / \tau_{\max}$. Stored runs keep their
+  results.
 
 ## Enforcement
 

@@ -13,3 +13,4 @@ is authoritative.
 | BUG-0005 | bulk_runner setup comment places the 6-Gaussian preset wrongly | resolved (2026-11-14) |
 | BUG-0006 | Unscored step-t newborns (ideal_Merit=0) distort correlation_reporter | resolved (2026-11-19) |
 | BUG-0007 | Stale typology gate: source canary count and ADR-0003 clock copy drift | resolved (2026-12-14) |
+| BUG-0008 | age_hazard_staggered with g > 0 grows the population instead of holding N constant | resolved (2026-12-15) |

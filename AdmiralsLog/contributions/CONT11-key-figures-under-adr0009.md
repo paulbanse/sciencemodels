@@ -16,7 +16,7 @@ project: "sciencemodels"
   - `AdmiralsLog/decisions/accepted/ADR-0008-standard-evolutionary-run.md`
   - `AdmiralsLog/decisions/ADR-0007-downstream-constructs.md`
   - `AdmiralsLog/contributions/CONT10-updated-key-figures-v2.md`
-  - `AdmiralsLog/bugs/BUG-0008-staggered-exit-grows-population.md`
+  - `AdmiralsLog/bugs/resolved/BUG-0008-staggered-exit-grows-population.md`
   - `scripts/adr0009_m1/`, `data/adr0009_m1_v1/`
 - **Spawned:** none
 
@@ -362,4 +362,6 @@ curiosity (0.445, `mgstd5`, `off`, Fig. 5 runs) agrees with the 400-step
   inheritance, supervisor rule) raises the prestige–merit alignment (§3.1).
   One run set per change would separate them.
 - **`BUG-0008`:** `age_hazard_staggered` grows the population when $g > 0$.
-  It touches every stored `M1_staggered` result.
+  It touches every stored `M1_staggered` result. Resolved the same day: the
+  core now refuses the age-hazard modes with $g > 0$, and the stored results
+  stay as they are.

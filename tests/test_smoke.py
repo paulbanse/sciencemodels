@@ -581,11 +581,18 @@ def main():
 
     # The two age-hazard variants must run with the same clock and retire at
     # the tenure cap; helper reports on the staggered run exercise both.
+    # Entry is the one-for-one replacement at the cap, so they run with
+    # g = 0 and hold N = 20 exactly (BUG-0008).
     for mode in ("age_hazard_sync", "age_hazard_staggered"):
-        hazard = MyModel(**dict(adr_params, exit_mode=mode))
+        hazard = MyModel(
+            **dict(adr_params, exit_mode=mode, agent_generation_time=0.0)
+        )
         hazard_report = hazard.run_mode_for_bulk()
         assert hazard_report["exit_mode"] == mode
-        assert len(hazard._scientists) >= 20
+        assert len(hazard._scientists) == 20, len(hazard._scientists)
+        assert any(a.is_newcomer for a in hazard._scientists), (
+            mode + ": no founder was replaced at the tenure cap"
+        )
         assert all(a.age >= 25.0 for a in hazard._scientists)
         assert "gap_recent" in hazard_report
 
@@ -594,6 +601,9 @@ def main():
         dict(tau_max=0),
         dict(tau_max=-1),
         dict(tau_max=80.5),
+        # BUG-0008: scheduled arrivals on top of the hazard replacements
+        dict(exit_mode="age_hazard_sync", agent_generation_time=0.25),
+        dict(exit_mode="age_hazard_staggered", agent_generation_time=0.25),
     ):
         try:
             MyModel(**dict(CANARY_PARAMS, **bad))
