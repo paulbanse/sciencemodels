@@ -1,0 +1,27 @@
+{
+  "G1_worker_pins": "PASS",
+  "G2_population": {
+    "min": 50,
+    "max": 50,
+    "expected": 50
+  },
+  "G3_founders": {
+    "min": 0.08564916714362436,
+    "max": 0.9734602747664127,
+    "mean": 0.5651902964954062
+  },
+  "G4_arrivals": {
+    "births": 250,
+    "expected": 250,
+    "per_step": 0.625
+  },
+  "G5_inheritance": {
+    "interior_pairs": 145,
+    "sd_child_minus_sup": 0.10158093566037427,
+    "expected_sd": 0.1
+  },
+  "G6_control": {
+    "pairs": 250,
+    "corr_sup_child": -0.0021051334867506727
+  }
+}
