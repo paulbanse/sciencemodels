@@ -1,0 +1,28 @@
+{
+ "G1_lvl_equals_parent_M0": {
+  "differing_fields": []
+ },
+ "G1_lvl_equals_parent_M1_peer": {
+  "differing_fields": []
+ },
+ "G1_lvl_equals_parent_M1_planner05": {
+  "differing_fields": []
+ },
+ "G1_lvl_equals_parent_M2_l0": {
+  "differing_fields": []
+ },
+ "G2_logz1_M0_equals_parent_but_perceived_corr": {
+  "differing_fields": [],
+  "c_pvis_van_tm": [
+   0.4259861379158474,
+   0.41371973616702346
+  ]
+ },
+ "G3_inputs_step30": {
+  "geo_mean_x": 0.9999999999999987,
+  "log_sd_x": 0.9999999999999999,
+  "geo_mean_X": 1.0,
+  "log_sd_X": 1.0,
+  "z_run_differs_from_standard": true
+ }
+}

@@ -93,6 +93,14 @@ $$r_a(t;\,\{\theta_e\}) \;=\; \frac{1}{|E|}\sum_{e \in E} \big(\tilde{v}_a(t)\bi
    from **step 1 onward**, removes the Jensen's-inequality upward drift of raw
    $V$, eliminates the 1-agent intra-step lag and $2\%$ $(1 - h)$ offset in
    $\bar{k}$, and restores exact `structural`-vs.-`equal_split` bit-identity.
+
+   > **Superseded for new runs by `ADR-0010` (2026-12-18, provisional;
+   > Jakob to recheck; added by Paul's session).** The two inputs are now
+   > log z-scores across the cohort,
+   > $\tilde{v}_a = \exp\big((\ln v_a - \overline{\ln v}) / \mathrm{sd}(\ln v)\big)$
+   > and likewise $\tilde{V}_a$ (geometric mean 1, log-SD 1). The
+   > contemporaneous Phase-2 timing above is kept. See
+   > `AdmiralsLog/decisions/accepted/ADR-0010-zscored-credit-inputs.md`.
 3. **Open exponent interpretation (Default = Peer View):**
    - **Canonical default — Endogenous Peer View:** $E = S \setminus \{a\}$,
      $\theta_{a'} = c_{a'}$ (each peer evaluates focal agent $a$ through their

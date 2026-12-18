@@ -1,0 +1,23 @@
+{
+ "G1_worker_pins": "PASS",
+ "G2_reproduces_p2_peer_default": {
+  "max_abs_diff_mean_c": 4.97023532552987e-06,
+  "n": 80
+ },
+ "G3_founder_rescaling": {
+  "max_abs_err": 0.0
+ },
+ "G4_reward_recompute": {
+  "max_abs_err": 0.0
+ },
+ "G5_gamma1_equals_cumulative_pvis": {
+  "max_abs_diff": 0.0
+ },
+ "G6_evolution_engine": {
+  "wall_s": 13.1,
+  "mean_c_step800_current": 0.1852,
+  "mean_c_step800_stored_cont9": 0.22011,
+  "mean_c_step10_current": 0.54051,
+  "mean_c_step10_stored_cont9": 0.54655
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "schema": "adr0009_trap_check_v1",
+ "steps": 800,
+ "snapshot_every": 10,
+ "generation_steps": 80,
+ "ranges": {
+  "full": [
+   0.0,
+   1.0
+  ],
+  "low": [
+   0.0,
+   0.3
+  ],
+  "mid": [
+   0.3,
+   0.7
+  ],
+  "high": [
+   0.7,
+   1.0
+  ]
+ },
+ "bands": [
+  0.0,
+  0.2,
+  0.4,
+  0.6,
+  0.8,
+  1.0000001
+ ],
+ "n_runs": 780,
+ "parts": " (N = 50, mutation SD 0.1, ``fixed_span``, 800 steps = 10 generations):\n\nA. The M1 standard (ADR-0009: ``ADR0007Model`` through\n   ``run_recalc_all._run_one`` with ``standard.m1_task``).  Founders in\n   ``full`` (0, 1), ``low`` (0, 0.3), ``mid`` (0.3, 0.7), ``high`` (0.7, 1),\n   the ranges of ``scripts/evolution/run_founder_ranges.py``.  Supervisor\n   drawn by the fitness stock (``sel``) or at random (``lot``, f_lot = 1).\n   ``mgstd5`` and ``noisypr5``; refill ``off`` and ``random_cells``; seeds\n   0-19.  640 runs.\nB. As A ``sel`` with a fitness stock that never decays (fitness_gamma = 1):\n   ``low`` and ``full``, ``mgstd5``, both refills, seeds 0-19.  80 runs.\nC. The evolution engine (``SelectionModel`` with the refill-screen settings\n   of CONT9, imported from ``run_refill_screen.params_for``), selection on\n   the cumulative ``prestige_visibility`` stock at its current (ADR-0006\n   Module 2) definition: ``low`` and ``full``, ``mgstd5``, both refills,\n   seeds 0-14.  60 runs.  ``full`` has the world and seeds of the stored\n   CONT9 runs; only the founder call and the code version differ.\n\n"
+}

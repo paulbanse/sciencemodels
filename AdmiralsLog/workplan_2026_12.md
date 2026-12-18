@@ -2,12 +2,12 @@
 title: "Workplan (December 2026): Closing ADR-0007, Reconciling ADR-0008, Updated Key Figures 2.0 (CONT10), and Next Research Tracks"
 author: "Jakob Kapeller & Antigravity"
 date: "2026-12-14"
-version: 2.1
+version: 2.2
 tags: [workplan, adr-0006, adr-0007, adr-0008, p-0014, p-0015, p-0016, cont9, cont10, ie-0012, paul-todos, sciencemodels]
 project: "sciencemodels"
 ---
 
-**Version 2.1** (14 December 2026 — aligned post-rebase with `ADR-0008`, `CONT9`, `P-0015`; supersedes `AdmiralsLog/archive/workplan_2026_11.md`)
+**Version 2.2** (18 December 2026 — adds the reminder for co-Admiral Jakob on `ADR-0010`; v2.1 of 14 December aligned post-rebase with `ADR-0008`, `CONT9`, `P-0015`; supersedes `AdmiralsLog/archive/workplan_2026_11.md`)
 
 This workplan consolidates the project state after accepting `ADR-0004`–`ADR-0006` and `ADR-0008`, adopting `P-0014`, anchoring Modules A (`§A.1`–`§A.2`), B (`B2`–`B3`), and C (`C1`–`C5`) of `ADR-0007`, completing both `CONT9` (Paul's refill screen) and the 10,612-run **Updated Key Figures 2.0 (`CONT10`)** recalculation across $N = 20$ vs. $N = 50$ and `off` vs. `random_cells`, and filing `P-0015`, `P-0016`, and `IE-0010`–`IE-0012`.
 
@@ -54,6 +54,18 @@ Items queued specifically for co-Admiral Paul's review and joint rulings (`ADR-0
 
 ---
 
+# 2b. Reminder for Co-Admiral Jakob (added 2026-12-18, Paul's session)
+
+1. **Recheck the z-scored credit (`ADR-0010`, accepted provisionally on 2026-12-18).** You approved the z-scoring (as Paul reported), so this is a recheck, not a pending ruling. The points to look at are in `AdmiralsLog/decisions/accepted/ADR-0010-zscored-credit-inputs.md`, "For the recheck":
+   - pure z-scores change both the balance between output and visibility and the strength of selection; equal-range z-scores would change only the balance;
+   - the neutral judge ($c^* = 0.51 \to 0.66$) and the planner's tipping point ($\omega^* = 0.52$–$0.55 \to 0.37$–$0.39$);
+   - the zero convention, and the port to `sciencemodels/`.
+
+   The figures under `ADR-0010` are `CONT13` (all eleven `CONT11` figures); the side-by-side with the earlier credit is `CONT12`. `ADR-0007` §A.2 carries a dated pointer to `ADR-0010`.
+2. **`P-0016` recomputed** under the current `M1` (`ADR-0009`), the z-scored credit, $N = 50$ and `random_cells`: see `P-0016` §4 before ruling on Options A–D.
+
+---
+
 # 3. Ordered Post-`ADR-0007` Implementation & Research Queue
 
 1. **Core Implementation Pass (`sciencemodels/` + `tests/`):** Immediately upon `ADR-0007` acceptance:
@@ -84,5 +96,6 @@ Items queued specifically for co-Admiral Paul's review and joint rulings (`ADR-0
 
 # Revision Log
 
+- **Version 2.2** (18 December 2026, Paul's session) — Added §2b, the reminder for co-Admiral Jakob to recheck the z-scored credit of `ADR-0010` (accepted provisionally with his approval) and to read `P-0016` §4 (recomputed). Nothing else changed.
 - **Version 2.1** (14 December 2026) — Post-rebase alignment: renumbered Jakob's Updated Key Figures 2.0 `CONT9 -> CONT10` and Making $\delta$ Matter `P-0015 -> P-0016`, incorporated Paul's upstream `ADR-0008`, `CONT9`, and `P-0015`, and synced all register counters (`ADR-0009, CONT11, P-0017`).
 - **Version 2.0** (14 December 2026) — Supersedes `AdmiralsLog/archive/workplan_2026_11.md` (v1.2). Incorporates accepted `ADR-0004`–`ADR-0006`, adopted `P-0014`, anchored `ADR-0007` Modules A–C, `CONT10` (10,612-run $N = 20$ vs. $N = 50$ recalculation), `P-0016` ("Making $\delta$ matter"), `IE-0010`–`IE-0012`, record moves (`IE-0003`, `IE-0008`, `UE-0004`), and a dedicated **Next To-Dos for Co-Admiral Paul** section.

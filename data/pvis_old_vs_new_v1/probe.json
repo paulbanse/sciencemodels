@@ -1,0 +1,26 @@
+{
+ "G4_m1_departures_from_standard": {
+  "refill": [
+   "random_cells",
+   "off"
+  ]
+ },
+ "G3_m1_reimplementation_equals_parent_off": {
+  "max_abs_diff_mean_c": 0.0,
+  "n": 80,
+  "harvest_success_identical": true
+ },
+ "G3_m1_reimplementation_equals_parent_random_cells": {
+  "max_abs_diff_mean_c": 0.0,
+  "n": 80,
+  "harvest_success_identical": true
+ },
+ "G1_eng_old_equals_stored_refill_screen_v1": {
+  "runs": 60,
+  "identical": 60
+ },
+ "G2_new_code_with_old_flow_equals_old_code": {
+  "runs": 60,
+  "identical": 60
+ }
+}

@@ -5,6 +5,12 @@ Single source of truth for every M1 and M2 run. The numbers are not copied:
 they are read from ``BASELINE`` in ``scripts/evolution/evolution_model.py``
 (ADR-0008), so a change of the evolutionary standard moves M1 with it.
 
+Credit inputs (ADR-0010, 2026-12-18, provisional): log z-scores across the
+cohort at each step (``CREDIT_NORM`` below). The engine for that is
+``ZModel`` in ``run_zscore_suite.py``, a subclass of ``ADR0007Model``: run new
+M1 and M2 tasks through ``run_zscore_suite.run_task``. ``run_m1_suite.py``
+stays the CONT11 runner under the earlier ratios v / v_bar, V / V_bar.
+
 The run engine is ``ADR0007Model`` (``scripts/adr0007_recalc/recalc_model.py``),
 because the §A.2 operator lives only there; the task dicts built here are
 read by ``scripts/adr0007_recalc/run_recalc_all._run_one``. That worker pins
@@ -48,6 +54,11 @@ M1_SELECTION = {
     "fitness_gamma": GAMMA_CANON,
     "f_lot": 0.0,
 }
+
+#: ADR-0010 (2026-12-18, provisional; Jakob to recheck): the two inputs of
+#: every perceived credit are log z-scores across the cohort at each step
+#: (``ZModel.credit_norm``). "lvl" is the earlier v / v_bar, V / V_bar.
+CREDIT_NORM = "logz1"
 
 #: ADR-0009 item 3: the M2 dyadic layer (ADR-0007 Module B, as run in CONT10).
 M2_DYADIC = {

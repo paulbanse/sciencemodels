@@ -1,0 +1,104 @@
+{
+ "P1_base_equals_zmodel_M0_logz1": [],
+ "P1_base_equals_zmodel_M0_lvl": [],
+ "P2_reimpl_M0": {
+  "harvest_gap": 0.0,
+  "differing": [],
+  "argdiff_base": 0.12,
+  "argdiff_reimpl": 0.12
+ },
+ "P3_levers": {
+  "M0_base": {
+   "harvest": 0.2714153818025774,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9509653159996602,
+   "dg_argdiff": 0.12
+  },
+  "M0_star6": {
+   "harvest": 0.270857148219169,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9237041252694308,
+   "dg_argdiff": 0.33
+  },
+  "M0_top20": {
+   "harvest": 0.2626143313650527,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9131108380191684,
+   "dg_argdiff": 0.37
+  },
+  "M0_grav_e1": {
+   "harvest": 0.18780316796100105,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9944721265535168,
+   "dg_argdiff": 0.01
+  },
+  "M0_grav_e3": {
+   "harvest": 0.1997891775989034,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9276045527640643,
+   "dg_argdiff": 0.06
+  },
+  "M0_elder4": {
+   "harvest": 0.26642735491998254,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9584767587662232,
+   "dg_argdiff": 0.27666666666666667
+  },
+  "M0_base_reimpl": {
+   "harvest": 0.2714153818025774,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9509653159996602,
+   "dg_argdiff": 0.12
+  },
+  "M1_base": {
+   "harvest": 0.5715389671796238,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9672390049283962,
+   "dg_argdiff": 0.13333333333333333
+  },
+  "M1_star6": {
+   "harvest": 0.5866950738096579,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.6345523098436202,
+   "dg_argdiff": 0.3
+  },
+  "M1_top20": {
+   "harvest": 0.5874915024026115,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.5493796641018616,
+   "dg_argdiff": 0.49666666666666665
+  },
+  "M1_grav_e1": {
+   "harvest": 0.5328837646327519,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9841557327103935,
+   "dg_argdiff": 0.02666666666666667
+  },
+  "M1_grav_e3": {
+   "harvest": 0.5650950874328436,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9678182190557538,
+   "dg_argdiff": 0.11
+  },
+  "M1_elder4": {
+   "harvest": 0.5814874059224443,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.835896796287556,
+   "dg_argdiff": 0.28
+  },
+  "M1_base_reimpl": {
+   "harvest": 0.5715389671796238,
+   "dg_n_dec": 300,
+   "dg_corr_mean": 0.9672390049283962,
+   "dg_argdiff": 0.13333333333333333
+  }
+ },
+ "P1_base_equals_zmodel_M1_logz1": [],
+ "P1_base_equals_zmodel_M1_lvl": [],
+ "P2_reimpl_M1": {
+  "harvest_gap": 0.0,
+  "differing": [],
+  "argdiff_base": 0.13333333333333333,
+  "argdiff_reimpl": 0.13333333333333333
+ }
+}
