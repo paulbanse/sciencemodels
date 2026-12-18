@@ -34,12 +34,16 @@ project: "sciencemodels"
   - `AdmiralsLog/proposals/P-0014-synchronize-reference-flow-and-equal-split.md`
     (folded into `ADR-0007` §A.2)
   - `AdmiralsLog/contributions/CONT12-key-figures-under-zscored-credit.md`
-  - `AdmiralsLog/logs/2026-12.md`, 2026-12-18, fifth to seventh entries
+  - `AdmiralsLog/logs/2026-12.md`, 2026-12-18, fifth to eighth entries
 - **Spawned:**
   - `AdmiralsLog/contributions/CONT13-key-figures-under-adr0010.md`
   - `AdmiralsLog/proposals/P-0016-making-delta-matter.md` §4 (recomputed)
   - `scripts/adr0009_m1/run_zscore_suite.py` (`ZModel`),
     `scripts/adr0009_m1/standard.py` (`CREDIT_NORM`)
+  - the core port (2026-12-18, eighth log entry): `sciencemodels/model.py`
+    (`credit_inputs`, `log_zscore`, `_credit_perceived_cohort`),
+    `sciencemodels/agents.py` (`credit_harvest`, `credit_perceived`),
+    `tests/test_prestige_generation.py` check 7
 
 ## Context
 
@@ -103,9 +107,25 @@ the same day he adopted them, with Jakob's approval.
    - `standard.CREDIT_NORM = "logz1"` records the standard.
    - `scripts/adr0009_m1/run_m1_suite.py` stays the `CONT11` runner under
      the earlier normalisation.
-   - The core (`sciencemodels/`) still implements `ADR-0006` Module 2 with
-     the earlier normalisation and the one-agent lag that `P-0014` removes.
-     Porting both to the core is pending and needs its own go-ahead.
+   - **The core** (`sciencemodels/`). *Updated 2026-12-18 (eighth log
+     entry), at Paul's go-ahead: ported.* Until then the core ran
+     `ADR-0006` Module 2, with the earlier normalisation and the one-agent
+     lag that `P-0014` removes. It now implements this ADR as its default,
+     `MyModel(credit_inputs="logz1")`:
+     - the step credits the objective stocks as before;
+     - `MyModel._credit_perceived_cohort` credits the two perceived stocks
+       once per step for the whole cohort, after the equal-split pooling
+       and before entry, retirement and the dyadic scores (the timing of
+       `P-0014`, so the lag is gone);
+     - `credit_inputs="lvl"` gives the `ADR-0007` §A.2 ratios, and
+       `credit_inputs="adr0006"` keeps the earlier per-agent credit bit for
+       bit, to reproduce core runs made before the port;
+     - the objective stocks and movement are bit-identical under all three
+       values (`tests/test_prestige_generation.py` check 7).
+
+     `ZModel` is untouched and stays the engine of the `M1` and `M2`
+     suite; `standard.check_worker_pins` asserts that the core's default
+     equals `CREDIT_NORM`.
 
 ## Consequences
 
@@ -125,6 +145,12 @@ the same day he adopted them, with Jakob's approval.
   the z-scored credit as well (`P-0016` §4).
 - **Refill.** The refill-off arms are not rerun (Paul, 2026-12-18); the
   figures under this ADR use `random_cells` only.
+- **Core runs** (added 2026-12-18, eighth log entry). Since the core port,
+  core runs that read a perceived stock also run under this ADR: entry or
+  supervisor weights on `prestige_visibility` or
+  `prestige_visibility_vanishing`, and the core's dyadic layer, whose
+  default `dyadic_visibility_stock` is `prestige_visibility`. To reproduce
+  such a run made before the port, pass `credit_inputs="adr0006"`.
 
 ## For the recheck (Jakob)
 
@@ -139,7 +165,9 @@ the same day he adopted them, with Jakob's approval.
   earlier normalisation's populations. The measured $\omega^*$ (0.37–0.39)
   matches the predicted 0.34 only roughly.
 - **Zeros** (item 3) are a convention; none has occurred.
-- **The core port** (item 5) is open.
+- **The core port** (item 5) was done on 2026-12-18 (eighth log entry).
+  The earlier per-agent credit stays available as
+  `credit_inputs="adr0006"`.
 
 ## Alternatives
 

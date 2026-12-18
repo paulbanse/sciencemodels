@@ -68,6 +68,9 @@ class Scientist(mesa.Agent):
         self.harvest_profile = np.zeros(model.size**2, dtype=np.float64)
         self._pending_prestige = np.float64(0.0)
         self._pending_tile = None
+        # ADR-0010: this step's harvest credit v_a, read once per step by
+        # MyModel._credit_perceived_cohort (unused under credit_inputs="adr0006").
+        self._step_credit_v = np.float64(0.0)
 
     @property
     def tenure_steps(self) -> np.float64:
@@ -113,6 +116,11 @@ class Scientist(mesa.Agent):
     def perceived_recognition_flow(self, value) -> np.float64:
         r"""ADR-0006 Module 2.3 peer-filtered recognition flow $r^{\mathrm{perc}}_a(t)$.
 
+        Legacy path, used only under ``credit_inputs="adr0006"``.  The
+        default since ``ADR-0010`` (2026-12-18) computes the perceived flow
+        once per step for the whole cohort, from log z-scored inputs, in
+        ``MyModel._credit_perceived_cohort``.
+
         Normalizes the focal harvest flow by the population reference flow
         $\bar{v}(t) = h\bar{k}$ before applying each peer's Cobb--Douglas
         attention filter:
@@ -151,6 +159,11 @@ class Scientist(mesa.Agent):
         $\gamma=\gamma_{\mathrm{van}}$).  The objective cells keep the exact
         pre-edit arithmetic order for bit-identity; only the intentionally
         renormalized perceived cells change scale.
+
+        This is the legacy ``credit_inputs="adr0006"`` path, which the agent
+        step reaches through :meth:`credit_harvest`.  Under the default
+        (``ADR-0010``) the step credits only the objective cells here and
+        the model credits the perceived cells at the end of the step.
         """
         r_obj = self.objective_recognition_flow(value)
         r_perc = self.perceived_recognition_flow(value)
@@ -168,6 +181,55 @@ class Scientist(mesa.Agent):
             self.prestige_visibility_vanishing = temp
         else:
             self.prestige_vanishing += r_obj
+            self.prestige_visibility_vanishing += r_perc
+
+    def credit_harvest(self, value):
+        r"""Credit one step's harvest flow $v_a(t)$ under ``model.credit_inputs``.
+
+        ``"adr0006"`` (legacy): :meth:`increase_prestige`, all four stocks now,
+        bit-identical to the core before ``ADR-0010``.
+
+        ``"logz1"`` (default, ``ADR-0010``) and ``"lvl"`` (``ADR-0007``
+        §A.2 with ``P-0014``): the objective cells ``prestige`` and
+        ``prestige_vanishing`` are credited now, with the same arithmetic as
+        :meth:`increase_prestige`, so they and the movement they feed are
+        unchanged.  The flow is stored for the model's end-of-step perceived
+        credit (``MyModel._credit_perceived_cohort``), which needs every
+        scientist's flow and visibility of the step at once.
+        """
+        if self.model.credit_inputs == "adr0006":
+            self.increase_prestige(value)
+            return
+        r_obj = self.objective_recognition_flow(value)
+        self.prestige += r_obj
+        gamma = self.model.vanishing_factor_for_prestige
+        if gamma != 1:
+            temp = self.prestige_vanishing
+            temp = temp * gamma
+            temp += r_obj
+            self.prestige_vanishing = temp
+        else:
+            self.prestige_vanishing += r_obj
+        self._step_credit_v = r_obj
+        self.model._perceived_credit_pending = True
+
+    def credit_perceived(self, r_perc):
+        r"""Advance the two perceived cells by a flow computed for the cohort.
+
+        $P \leftarrow \gamma P + r^{\mathrm{perc}}$ with $\gamma = 1$
+        (``prestige_visibility``) and $\gamma = \gamma_{\mathrm{van}}$
+        (``prestige_visibility_vanishing``), the arithmetic of
+        :meth:`increase_prestige`.
+        """
+        r_perc = np.float64(r_perc)
+        self.prestige_visibility += r_perc
+        gamma = self.model.vanishing_factor_for_prestige
+        if gamma != 1:
+            temp = self.prestige_visibility_vanishing
+            temp = temp * gamma
+            temp += r_perc
+            self.prestige_visibility_vanishing = temp
+        else:
             self.prestige_visibility_vanishing += r_perc
 
     def _compute_visibility(self, avg_agent_distance: np.float64) -> np.float64:
@@ -423,5 +485,6 @@ class Scientist(mesa.Agent):
             self._pending_tile = self.pos
         else:
             # ADR-0006 Module 2.1 canonical harvested flow
-            # (knowledge just before farming * harvest rate).
-            self.increase_prestige(knowledge_before * self.model.harvest)
+            # (knowledge just before farming * harvest rate), credited
+            # under model.credit_inputs (ADR-0010).
+            self.credit_harvest(knowledge_before * self.model.harvest)

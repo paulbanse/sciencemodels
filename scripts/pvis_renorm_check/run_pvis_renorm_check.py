@@ -159,6 +159,13 @@ def _install_patch() -> None:
 def _configure(model, pvis_mode: str):
     model._pvis_mode = pvis_mode
     model._pvis_cum_harvest = np.float64(0.0)
+    # 2026-12-18 (Paul's session, ADR-0010): the core's default credit no
+    # longer calls ``increase_prestige`` / ``perceived_recognition_flow`` in
+    # the step, so the toggle above would be inert.  This diagnostic compares
+    # two forms of that per-agent flow: pin the core's legacy ADR-0006 path
+    # (read at run time, before the first step).
+    if hasattr(model, "credit_inputs"):
+        model.credit_inputs = "adr0006"
     return model
 
 

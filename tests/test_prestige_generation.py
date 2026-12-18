@@ -21,6 +21,17 @@ Covers the accepted Module 2 specification:
    is intentionally renormalized.
 6. The new fourth stock is accepted by ``entry_prestige_stock`` and
    ``dyadic_visibility_stock``.
+7. ADR-0010 (2026-12-18) credit inputs, ``credit_inputs``: ``log_zscore``
+   has geometric mean 1 and log-SD 1 over the positive entries and its zero
+   rules; the end-of-step cohort credit under ``"logz1"`` and ``"lvl"``
+   equals an independent re-derivation of the peer view, stock by stock;
+   the objective stocks and the movement trajectory are the same under all
+   three values; invalid values are refused.
+
+Checks 3 and 4 exercise the per-agent methods ``perceived_recognition_flow``
+and ``increase_prestige``, which since ADR-0010 serve the legacy
+``credit_inputs="adr0006"`` path only (test_smoke check 14a pins that path
+bit for bit).
 """
 import hashlib
 import os
@@ -313,6 +324,99 @@ def test_new_stock_knobs():
     )
 
 
+def _expected_inputs(credits, vis, mode):
+    """Independent re-derivation of the two ADR-0010 / ADR-0007 inputs."""
+    credits = np.asarray(credits, dtype=np.float64)
+    vis = np.asarray(vis, dtype=np.float64)
+
+    def logz(y):
+        out = np.zeros_like(y)
+        m = y > 0.0
+        if m.any():
+            ly = np.log(y[m])
+            s = ly.std()
+            out[m] = np.exp((ly - ly.mean()) / s) if s > 0.0 else 1.0
+        return out
+
+    if mode == "logz1":
+        return logz(credits), logz(vis)
+    return credits / credits.mean(), vis / vis.mean()
+
+
+def test_credit_inputs_adr0010():
+    """7. ADR-0010 log z-scored inputs, end-of-step cohort credit."""
+    from sciencemodels.model import CREDIT_INPUTS, log_zscore
+
+    # (a) log_zscore: moments and zero rules
+    rng = np.random.default_rng(0)
+    y = rng.lognormal(-9.0, 2.5, size=40)
+    y[[3, 17]] = 0.0
+    z, n_zero = log_zscore(y)
+    lz = np.log(z[y > 0.0])
+    assert n_zero == 2 and np.all(z[[3, 17]] == 0.0)
+    assert abs(lz.mean()) < 1e-12 and abs(lz.std() - 1.0) < 1e-12, (lz.mean(), lz.std())
+    assert np.array_equal(log_zscore(np.full(5, 0.3))[0], np.ones(5))
+    zz, nz = log_zscore(np.zeros(4))
+    assert nz == 4 and np.array_equal(zz, np.zeros(4))
+    assert MyModel(**CANARY_PARAMS).credit_inputs == "logz1"
+
+    # (b) the cohort credit equals the re-derived peer view, stock by stock
+    params = dict(
+        CANARY_PARAMS, n_agents=8, agent_seed=4, step_limit=15,
+        agent_generation_function=lambda c, rng, p: rng.uniform(0.0, 1.0),
+        vanishing_factor_for_prestige=CANONICAL_VANISHING_FACTOR,
+    )
+    for mode in ("logz1", "lvl"):
+        model = MyModel(**dict(params, credit_inputs=mode))
+        for _ in range(params["step_limit"]):
+            model.step(endupdate=False)
+            agents = list(model._scientists)
+            credits = [float(a._step_credit_v) for a in agents]
+            vis = [max(float(a.visibility), 0.0) for a in agents]
+            cur = [float(a.curiosity) for a in agents]
+            x, X = _expected_inputs(credits, vis, mode)
+            if mode == "logz1":
+                assert abs(np.log(x[x > 0.0]).std() - 1.0) < 1e-12
+                assert abs(np.log(X[X > 0.0]).std() - 1.0) < 1e-12
+            else:
+                assert abs(x.mean() - 1.0) < 1e-12 and abs(X.mean() - 1.0) < 1e-12
+            r = np.array([
+                np.mean([x[i] ** cur[e] * X[i] ** (1.0 - cur[e])
+                         for e in range(len(agents)) if e != i])
+                for i in range(len(agents))
+            ])
+            pv0 = np.array([float(a.prestige_visibility) for a in agents])
+            pvv0 = np.array([float(a.prestige_visibility_vanishing) for a in agents])
+            model.end_loop_update()
+            pv1 = np.array([float(a.prestige_visibility) for a in agents])
+            pvv1 = np.array([float(a.prestige_visibility_vanishing) for a in agents])
+            g = float(CANONICAL_VANISHING_FACTOR)
+            assert np.allclose(pv1, pv0 + r, rtol=1e-12, atol=0.0), mode
+            assert np.allclose(pvv1, pvv0 * g + r, rtol=1e-12, atol=0.0), mode
+            assert all(float(a._step_credit_v) == 0.0 for a in agents)
+
+    # (c) objective stocks and movement: the same under all three values
+    for mode in CREDIT_INPUTS:
+        model = MyModel(**dict(CANARY_PARAMS, credit_inputs=mode))
+        report = model.run_mode_for_bulk()
+        assert report["credit_inputs"] == mode
+        assert _report_digest(report) == PRE_MODULE2_OBJECTIVE_REPORT_SHA256, mode
+        assert _trajectory_digest(model) == PRE_MODULE2_OBJECTIVE_TRAJECTORY_SHA256, mode
+
+    # (d) validation
+    try:
+        MyModel(**dict(CANARY_PARAMS, credit_inputs="bogus"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid credit_inputs accepted")
+    print(
+        "ADR-0010 credit inputs OK: log z moments and zero rules, cohort "
+        "credit == re-derived peer view (logz1, lvl), objective stocks and "
+        "movement identical under " + ", ".join(CREDIT_INPUTS)
+    )
+
+
 def main():
     test_post_tile_rejected()
     test_zero_birth_endowment()
@@ -321,6 +425,7 @@ def main():
     test_recurrence_identities()
     test_objective_bit_identity()
     test_new_stock_knobs()
+    test_credit_inputs_adr0010()
     print("ALL PRESTIGE-GENERATION TESTS PASSED")
 
 

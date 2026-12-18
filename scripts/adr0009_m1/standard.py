@@ -58,6 +58,8 @@ M1_SELECTION = {
 #: ADR-0010 (2026-12-18, provisional; Jakob to recheck): the two inputs of
 #: every perceived credit are log z-scores across the cohort at each step
 #: (``ZModel.credit_norm``). "lvl" is the earlier v / v_bar, V / V_bar.
+#: The core's ``MyModel(credit_inputs=...)`` takes the same values (plus the
+#: legacy "adr0006"); its default must equal this pin (``check_worker_pins``).
 CREDIT_NORM = "logz1"
 
 #: ADR-0009 item 3: the M2 dyadic layer (ADR-0007 Module B, as run in CONT10).
@@ -182,6 +184,8 @@ def check_worker_pins() -> None:
             continue  # _run_one passes it explicitly (default True == BASELINE)
         assert sig[k].default == BASELINE[k], f"MyModel default {k} != BASELINE"
     assert BASELINE["use_visibility_reward"] is True
+    # ADR-0010: the core's default credit inputs equal the standard's pin.
+    assert sig["credit_inputs"].default == CREDIT_NORM, "MyModel default credit_inputs != CREDIT_NORM"
 
 
 if __name__ == "__main__":

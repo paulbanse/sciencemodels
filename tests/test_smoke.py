@@ -635,7 +635,16 @@ def main():
     #   True : c625cd78f15c0dbba40503196aa7e33685b2789b0f26d66ee97c0233d959ea27
     #   False: f8ebc78a55a46a68b35cd24c2b96362451f09ba562cb9e8e49d540d8275c953d
     # Objective prestige/prestige_vanishing and movement keys stay identical.
+    # ADR-0010 (2026-12-18) moved the perceived credit to log z-scored inputs
+    # at the end of the step and added the ``credit_inputs`` echo key, so the
+    # digests moved again.  The ADR-0006 Module 2 values below
+    # (ATTR_ADR0006_DIGEST) must still come out of credit_inputs="adr0006",
+    # digested without that key: the legacy path is bit-identical.
     ATTR_PRE_EDIT_DIGEST = {
+        True: "835866e2a44dfe47692ed8c5a03bcaea43951c2adca22c23c201c9fc0f7c8d12",
+        False: "65e9b2637b1063404411e8683a19da3c7ed25c20daa44267a839c80971539cd5",
+    }
+    ATTR_ADR0006_DIGEST = {
         True: "f04619fe997cd3c01fa99323ca17270f2952e80696acf9e9f4ec2a316f9a5ef6",
         False: "5afd443d5d4e606a5deb42f5866b403b50aa5358261070abdb4de1514ee36a60",
     }
@@ -659,7 +668,18 @@ def main():
             f"code path (use_visibility_reward={flag}): "
             f"{_report_digest(r)} != {want}"
         )
-    print("attraction-trias None bit-identity OK (2 pre-edit digests)")
+    for flag, want in ATTR_ADR0006_DIGEST.items():
+        m = MyModel(**dict(ATTR_PARAMS, use_visibility_reward=flag,
+                           credit_inputs="adr0006"))
+        r = m.run_mode_for_bulk()
+        r = {k: v for k, v in r.items() if k != "credit_inputs"}
+        assert _report_digest(r) == want, (
+            f"credit_inputs='adr0006' drifted from the ADR-0006 Module 2 "
+            f"core (use_visibility_reward={flag}): "
+            f"{_report_digest(r)} != {want}"
+        )
+    print("attraction-trias None bit-identity OK (2 pre-edit digests; "
+          "2 ADR-0006 digests under credit_inputs='adr0006')")
 
     base_false = MyModel(**dict(ATTR_PARAMS, use_visibility_reward=False))
     base_true = MyModel(**dict(ATTR_PARAMS))

@@ -272,8 +272,11 @@ The ruling on Options A–D stays with the co-Admirals.
     strength of selection;
   - equal-range z-scores would change only the balance; they were tested
     at $N = 50$ but not on these figures.
-- **The core port.** `sciencemodels/` still implements the earlier
-  normalisation (`ADR-0010` item 5).
+- **The core port** (*updated 2026-12-18, eighth log entry*). Done:
+  `sciencemodels/` now credits the perceived stocks with these inputs by
+  default (`credit_inputs="logz1"`, `ADR-0010` item 5). The figures above
+  were run with `ZModel`, which the port does not touch, so they stand
+  as they are.
 - **No refill-off figures** under `ADR-0010` (Paul, 2026-12-18).
 - **Horizons.** Fig. 1b and Fig. 2 run 200 steps (2.5 generations), too
   short for selection to move the population much. Whether $\delta$ or

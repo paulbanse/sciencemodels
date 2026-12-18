@@ -248,6 +248,11 @@ def _eng_class():
             self._snaps: list[dict] = []
             self._v_ref = float("nan")
             super().__init__(**kw)
+            # ADR-0010 (2026-12-18): "new" here is the ADR-0006 per-agent
+            # credit this script traces; since ADR-0010 the core reaches it
+            # only under credit_inputs="adr0006" (absent in the old tree).
+            if hasattr(self, "credit_inputs"):
+                self.credit_inputs = "adr0006"
             self._trace_on = True
 
         def step(self, endupdate=True):

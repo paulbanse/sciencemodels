@@ -38,6 +38,40 @@ CANONICAL_VANISHING_FACTOR = np.float64(0.5 ** (1.0 / 10.0))  # 5-year half-life
 
 EXIT_MODES = ("none", "fixed_span", "age_hazard_sync", "age_hazard_staggered")
 
+#: The inputs of the perceived (peer-view) credit.  ``"logz1"`` is the
+#: standard since ADR-0010 (2026-12-18, provisional; Jakob to recheck):
+#: harvest flow and visibility enter as log z-scores across the cohort at
+#: each step.  ``"lvl"`` is ADR-0007 §A.2 with P-0014 (v / v_bar, V / V_bar
+#: at the end of the step).  ``"adr0006"`` is the earlier per-agent credit
+#: of ADR-0006 Module 2 (v / (h k_bar) and raw V, mid-step), kept
+#: bit-identical so that earlier runs can be reproduced.
+CREDIT_INPUTS = ("logz1", "lvl", "adr0006")
+CANONICAL_CREDIT_INPUTS = "logz1"
+
+
+def log_zscore(y: np.ndarray) -> tuple[np.ndarray, int]:
+    r"""ADR-0010 credit input: $\exp((\ln y - \overline{\ln y}) / \mathrm{sd}(\ln y))$.
+
+    The mean and the (population) standard deviation of $\ln y$ are taken
+    over the positive entries; the result has geometric mean 1 and log-SD 1
+    over them.  Zero (or negative) entries stay 0.  If all positive entries
+    are equal they map to 1; if none is positive, all are 0.  Returns the
+    transformed array and the number of non-positive entries.  Mirrors
+    ``_log_z`` of ``scripts/adr0009_m1/run_zscore_suite.py``, the engine of
+    CONT12 and CONT13.
+    """
+    y = np.asarray(y, dtype=np.float64)
+    pos = y > 0.0
+    out = np.zeros_like(y)
+    n_pos = int(pos.sum())
+    if n_pos == 0:
+        return out, int(len(y))
+    ly = np.log(y[pos])
+    sd = float(ly.std())
+    z = (ly - ly.mean()) / sd if sd > 0.0 else np.zeros_like(ly)
+    out[pos] = np.exp(z)
+    return out, int(len(y) - n_pos)
+
 
 class MyModel(mesa.Model):
     number_agents: int
@@ -196,12 +230,20 @@ class MyModel(mesa.Model):
         refill_period: int = 100,
         refill_peak_sigma: float = 3.0,
         refill_peak_placement: str = "maximin",
+        credit_inputs: str = CANONICAL_CREDIT_INPUTS,
     ):
         """parameters :  number of agents, number of connections, curiosity, noise intensity, harvest,  size, initCellfunc
 
         ``refill_*`` (ADR-0005): canonical stock-conserving refill modes, see
         ``sciencemodels/refill.py``; the default ``"off"`` leaves the model
-        unchanged."""
+        unchanged.
+
+        ``credit_inputs`` (ADR-0010): the inputs of the perceived credit that
+        feeds ``prestige_visibility`` and ``prestige_visibility_vanishing``,
+        one of ``CREDIT_INPUTS``.  The default ``"logz1"`` credits them once
+        per step for the whole cohort (``_credit_perceived_cohort``);
+        ``"adr0006"`` restores the earlier per-agent credit bit for bit.  The
+        objective stocks and movement are the same under all three."""
         super().__init__(seed=agent_seed)
 
         self.generation_params = generation_params | {
@@ -290,6 +332,18 @@ class MyModel(mesa.Model):
                 "got " + repr(prestige_accrual)
             )
         self.prestige_accrual = prestige_accrual
+        if credit_inputs not in CREDIT_INPUTS:
+            raise ValueError(
+                "credit_inputs must be one of " + repr(CREDIT_INPUTS)
+                + " (ADR-0010), got " + repr(credit_inputs)
+            )
+        self.credit_inputs = credit_inputs
+        # Set by Scientist.credit_harvest when a flow awaits the end-of-step
+        # perceived credit; the init-time end_loop_update therefore credits
+        # nothing.  The two counters record zero inputs (log z leaves them 0).
+        self._perceived_credit_pending = False
+        self._n_zero_credit_v = 0
+        self._n_zero_credit_V = 0
         if entry_prestige_stock not in (
             "prestige", "prestige_vanishing", "prestige_visibility",
             "prestige_visibility_vanishing",
@@ -721,13 +775,13 @@ class MyModel(mesa.Model):
                     sum(a._pending_prestige for a in linked) / len(linked)
                 )
                 for a in linked:
-                    a.increase_prestige(pool)
+                    a.credit_harvest(pool)
                 for a in agents_on_tile:
                     if a not in linked:
-                        a.increase_prestige(a._pending_prestige)
+                        a.credit_harvest(a._pending_prestige)
             else:
                 for a in agents_on_tile:
-                    a.increase_prestige(a._pending_prestige)
+                    a.credit_harvest(a._pending_prestige)
             for a in agents_on_tile:
                 a._pending_prestige = np.float64(0.0)
                 a._pending_tile = None
@@ -744,11 +798,70 @@ class MyModel(mesa.Model):
     def _update_step_goals(self) -> None:
         return metrics.update_step_goals(self)
 
+    def _credit_perceived_cohort(self):
+        r"""ADR-0010 end-of-step perceived credit for the whole cohort.
+
+        Runs once per step, after every scientist has moved and harvested
+        (and after the ``equal_split`` pooling), before entry, retirement
+        and the dyadic scores.  With $v_a$ the step's credited flow and
+        $V_a$ the post-move visibility (negative values read as 0), the
+        inputs are $\tilde{x}_a, \tilde{X}_a$ = ``log_zscore`` of $v$ and
+        of $V$ (``"logz1"``), or $v_a/\bar{v}$ and $V_a/\bar{V}$
+        (``"lvl"``).  Each scientist receives the peer view
+        $$r_a = \frac{1}{N-1}\sum_{e \neq a}
+        \tilde{x}_a^{c_e}\,\tilde{X}_a^{1-c_e}$$
+        into ``prestige_visibility`` ($\gamma = 1$) and
+        ``prestige_visibility_vanishing`` ($\gamma_{\mathrm{van}}$).  The
+        arithmetic mirrors ``ZModel._phase2_pool_and_credit_perceived``
+        (``scripts/adr0009_m1/run_zscore_suite.py``).
+        """
+        if not self._perceived_credit_pending:
+            return
+        self._perceived_credit_pending = False
+        agents = list(self._scientists)
+        n = len(agents)
+        if n == 0:
+            return
+        credits = np.fromiter(
+            (float(a._step_credit_v) for a in agents), dtype=np.float64, count=n
+        )
+        vis = np.fromiter(
+            (max(float(a.visibility), 0.0) for a in agents),
+            dtype=np.float64, count=n,
+        )
+        if self.credit_inputs == "logz1":
+            tilde_v, nz_v = log_zscore(credits)
+            tilde_V, nz_V = log_zscore(vis)
+            self._n_zero_credit_v += nz_v
+            self._n_zero_credit_V += nz_V
+        else:  # "lvl"
+            v_bar = float(credits.mean())
+            V_bar = float(vis.mean())
+            tilde_v = credits / v_bar if v_bar > 0.0 else np.zeros_like(credits)
+            tilde_V = vis / V_bar if V_bar > 0.0 else np.ones_like(vis)
+        if n > 1:
+            cur = np.fromiter(
+                (float(a.curiosity) for a in agents), dtype=np.float64, count=n
+            )
+            peer_mat = (tilde_v[:, None] ** cur[None, :]) * (
+                tilde_V[:, None] ** (1.0 - cur[None, :])
+            )
+            r_peers = (peer_mat.sum(axis=1) - np.diag(peer_mat)) / (n - 1)
+        else:
+            r_peers = np.zeros(n, dtype=np.float64)
+        for a, r_a in zip(agents, r_peers):
+            a.credit_perceived(r_a)
+            a._step_credit_v = np.float64(0.0)
+
     def end_loop_update(self):
         if self.credit_sharing == "equal_split":
             # Path B Q8: pool and split this step's buffered accrual among
             # linked co-located agents BEFORE the dyadic scores are computed
             self._redistribute_equal_split()
+        # ADR-0010: the perceived stocks are credited here, for the whole
+        # cohort at once (no-op under credit_inputs="adr0006", which credits
+        # them per agent inside the step).
+        self._credit_perceived_cohort()
         self.updateIdealMerit()
         self.__generate_new_agents()
         if self.dyadic_mode != "off":

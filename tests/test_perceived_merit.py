@@ -54,9 +54,15 @@ SMOKE_CANARY_MEAN_PRESTIGE = 0.025399760810316363
 #   False: f8ebc78a55a46a68b35cd24c2b96362451f09ba562cb9e8e49d540d8275c953d
 # Objective prestige/prestige_vanishing and movement coordinates are
 # separately pinned by test_prestige_generation.py.
+# ADR-0010 (2026-12-18) moved the perceived credit again (log z-scored inputs
+# at the end of the step, plus the ``credit_inputs`` echo key).  The ADR-0006
+# Module 2 values were
+#   True : f04619fe997cd3c01fa99323ca17270f2952e80696acf9e9f4ec2a316f9a5ef6
+#   False: 5afd443d5d4e606a5deb42f5866b403b50aa5358261070abdb4de1514ee36a60
+# and test_smoke check 14a still reproduces them under credit_inputs="adr0006".
 ATTR_PRE_EDIT_DIGEST = {
-    True: "f04619fe997cd3c01fa99323ca17270f2952e80696acf9e9f4ec2a316f9a5ef6",
-    False: "5afd443d5d4e606a5deb42f5866b403b50aa5358261070abdb4de1514ee36a60",
+    True: "835866e2a44dfe47692ed8c5a03bcaea43951c2adca22c23c201c9fc0f7c8d12",
+    False: "65e9b2637b1063404411e8683a19da3c7ed25c20daa44267a839c80971539cd5",
 }
 ATTR_ECHO_KEYS = {"use_visibility_reward", "prestige_weight_in_visibility"}
 
